@@ -1,27 +1,25 @@
-"""Single-process BB84 runner: prepare, measure, sift, estimate QBER, accept or abort.
+"""Single-process BB84 runner: Alice and Bob in two threads, joined by in-memory channels.
 
-The parties live in qkdsim.alice and qkdsim.bob. For one process per party (e.g. one Docker
-container each), see qkdsim.node.
-
-Classical messages (unauthenticated):
-  Bob   -> Alice  "bases"   Bob's measurement bases
-  Alice -> Bob    "sift"    mask of positions where the bases matched
-  Alice -> Bob    "sample"  random positions of the sifted key and Alice's bits there
-  Bob   -> Alice  "qber"    error rate Bob found on that sample
-
-The sample is public after this exchange, so both sides drop it from the key.
+Same parties and the same channel stack as the one-process-per-party setup (see qkdsim.node), so
+this is the quick way to check a change. Message flow: see qkdsim.bb84.
 """
 
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 import numpy as np
 
 from qkdsim.alice import Alice
 from qkdsim.bob import Bob
-from qkdsim.params import QBER_THRESHOLD, SAMPLE_FRACTION
-from qkdsim.quantum import InterceptResendEve, PerfectChannel, QuantumChannel
+from qkdsim.channel import AuthenticatedChannel, MeteredChannel, WireRecord, channel_pair
+from qkdsim.interfaces import Authenticator, KeyBlock, QKDConfig
+from qkdsim.noauth import NullAuthenticator
+from qkdsim.quantum import InProcessPulseLink, InterceptResendEve, PerfectChannel, QuantumChannel
 from qkdsim.rng import RandomSource, SeededRandom, SystemRandom
-from qkdsim.transport import InMemoryTransport, TranscriptEntry
+
+TIMEOUT = 30.0
 
 
 @dataclass(frozen=True)
@@ -33,7 +31,9 @@ class BB84Result:
     aborted: bool
     alice_key: np.ndarray  # sifted key minus the public sample
     bob_key: np.ndarray
-    transcript: list[TranscriptEntry]
+    alice_block: KeyBlock
+    bob_block: KeyBlock
+    transcript: list[WireRecord]   # the classical channel as seen from Alice's end
 
     @property
     def keys_match(self) -> bool:
@@ -53,9 +53,15 @@ def run_bb84(
     seed: int | None = None,
     eve: bool = False,
     channel: QuantumChannel | None = None,
-    sample_fraction: float = SAMPLE_FRACTION,
-    qber_threshold: float = QBER_THRESHOLD,
+    sample_fraction: float = QKDConfig.sample_fraction,
+    qber_threshold: float = QKDConfig.qber_threshold,
+    auth: Authenticator | None = None,
+    bob_auth: Authenticator | None = None,
+    alice_id: str = "alice",
+    bob_id: str = "bob",
 ) -> BB84Result:
+    """Run one session. `auth` authenticates the classical channel (default: none); pass
+    `bob_auth` too when each side has its own authenticator object (e.g. Kerberos)."""
     if n_pulses <= 0:
         raise ValueError("n_pulses must be positive")
     if eve and channel is not None:
@@ -63,28 +69,41 @@ def run_bb84(
     rng_a, rng_b, rng_e = make_rngs(seed)
     if channel is None:
         channel = InterceptResendEve(rng_e) if eve else PerfectChannel()
-    transport = InMemoryTransport()
-    alice = Alice(transport.endpoint("alice"), rng_a)
-    bob = Bob(transport.endpoint("bob"), rng_b)
+    auth_a = auth if auth is not None else NullAuthenticator()
+    auth_b = bob_auth if bob_auth is not None else auth_a
+    config = QKDConfig(sample_fraction=sample_fraction, qber_threshold=qber_threshold, seed=seed)
 
-    # Quantum phase
-    bob.measure(channel.transmit(alice.prepare(n_pulses)))
+    raw_a, raw_b = channel_pair(timeout=TIMEOUT)
+    meter = MeteredChannel(raw_a, record=True)
+    link = InProcessPulseLink(channel, timeout=TIMEOUT)
+    alice = Alice(rng_a, config, alice_id, bob_id)
+    bob = Bob(rng_b, config, bob_id, alice_id)
 
-    # Classical phase: sifting, then error estimation on a sacrificed sample
-    bob.announce_bases()
-    alice.sift()
-    bob.sift()
-    alice.send_sample(sample_fraction)
-    qber = bob.estimate_qber()
-    alice.receive_qber()
+    def bob_side() -> KeyBlock:
+        session = auth_b.establish(bob_id, alice_id, raw_b)
+        return bob.run(link, AuthenticatedChannel(raw_b, session))
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        bob_future = pool.submit(bob_side)
+        try:
+            meter.phase = "handshake"
+            session = auth_a.establish(alice_id, bob_id, meter)
+            meter.phase = "qkd"
+            alice_block = alice.run(n_pulses, link, AuthenticatedChannel(meter, session))
+        except BaseException:
+            raw_a.close()   # wakes Bob up, so the thread ends
+            raise
+        bob_block = bob_future.result(timeout=TIMEOUT)
 
     return BB84Result(
         n_pulses=n_pulses,
         sifted_bits=len(alice.sifted_key),
         sample_size=alice.sample_size,
-        qber=qber,
-        aborted=qber > qber_threshold,
+        qber=bob.qber,
+        aborted=alice_block.aborted,
         alice_key=alice.key,
         bob_key=bob.key,
-        transcript=transport.transcript,
+        alice_block=alice_block,
+        bob_block=bob_block,
+        transcript=meter.log,
     )

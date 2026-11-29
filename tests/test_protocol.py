@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from qkdsim import run_bb84
+from qkdsim.psk import PSKAuthenticator
 
 
 @pytest.mark.parametrize("seed", [0, 1, 2, None])
@@ -35,12 +36,29 @@ def test_keys_are_not_shared_objects():
 
 def test_transcript_has_sifting_and_qber_messages():
     r = run_bb84(100, seed=0)
-    assert [(e.sender, e.recipient, e.kind) for e in r.transcript] == [
-        ("bob", "alice", "bases"),
-        ("alice", "bob", "sift"),
-        ("alice", "bob", "sample"),
-        ("bob", "alice", "qber"),
-    ]
+    # from Alice's end: Bob's bases in, sift and sample out, QBER in
+    assert [(e.direction, e.phase) for e in r.transcript] == [
+        ("recv", "qkd"), ("send", "qkd"), ("send", "qkd"), ("recv", "qkd")]
+    assert b'"kind":"bases"' in r.transcript[0].raw   # unauthenticated: plain JSON on the wire
+
+
+def test_psk_mode_agrees_and_adds_tags():
+    auth = PSKAuthenticator()
+    auth.enroll("alice")
+    auth.enroll("bob")
+    plain, tagged = run_bb84(1000, seed=5), run_bb84(1000, seed=5, auth=auth)
+    assert tagged.keys_match and not tagged.aborted
+    assert np.array_equal(plain.alice_key, tagged.alice_key)   # auth does not change the key
+    overhead = [t.size - p.size for p, t in zip(plain.transcript, tagged.transcript, strict=True)]
+    assert overhead == [8 + 32] * 4   # counter + HMAC-SHA256 tag per message
+
+
+def test_key_blocks_agree():
+    r = run_bb84(2000, seed=9)
+    a, b = r.alice_block, r.bob_block
+    assert a.key == b.key and a.link_id == b.link_id == "alice--bob"
+    assert a.raw_bits == b.raw_bits == 2000 and a.sifted_bits == b.sifted_bits == r.sifted_bits
+    assert a.leaked_bits == 0 and not a.aborted
 
 
 def test_rejects_nonpositive_pulses():
