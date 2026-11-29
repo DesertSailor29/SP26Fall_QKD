@@ -38,6 +38,7 @@ class RunSpec:
     rounds: int = 1
     krb_protect: str = "mic"
     eve: bool = False
+    repeat: int = 0
     realm: str = REALM
     extra_party_args: list[str] = field(default_factory=list)
     uid: int = field(default_factory=os.getuid)

@@ -1,24 +1,16 @@
 #!/usr/bin/env bash
-# Run one BB84 session with each party in its own Docker container.
+# One QKD session between one Alice-Bob pair, each party in its own Docker container.
 #
-#   ./run.sh                 Alice and Bob only
-#   ./run.sh --eve           Eve intercepts the quantum channel
-#   ./run.sh --eve -n 5000   number of pulses Alice sends (default 1000)
+#   ./run.sh                          no authentication
+#   ./run.sh --auth psk               pre-shared key, HMAC-SHA256 on every message
+#   ./run.sh --auth kerberos          MIT Kerberos, MIC on every message (starts a KDC too)
+#   ./run.sh --auth kerberos-wrap     MIT Kerberos, every message encrypted as well
+#   ./run.sh --eve -n 5000            Eve intercepts the quantum link; 5000 pulses
+#   ./run.sh --rounds 2               two sessions in a row (the second reuses Kerberos tickets)
+#
+# Needs Docker with the compose plugin and Python 3.12+ on the host (no packages).
+# Many pairs at once, with measurements: ./bench.sh (see docs/BENCHMARK.md).
 set -euo pipefail
 cd "$(dirname "$0")"
-
-profiles=()
-export QUANTUM_VIA=bob PULSES=1000
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --eve) QUANTUM_VIA=eve; profiles=(--profile eve) ;;
-    -n|--pulses) PULSES="$2"; shift ;;
-    -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
-    *) echo "unknown option: $1" >&2; exit 2 ;;
-  esac
-  shift
-done
-
-trap 'docker compose --profile eve down --remove-orphans >/dev/null 2>&1 || true' EXIT
-docker compose "${profiles[@]}" build --quiet
-docker compose "${profiles[@]}" up
+case "${1:-}" in -h|--help) sed -n '2,12p' "$0"; exit 0 ;; esac
+PYTHONPATH=src exec python3 -m qkdsim.bench demo "$@"

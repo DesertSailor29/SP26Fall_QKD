@@ -74,6 +74,7 @@ echo "hwm_kib=$(sed -n 's/^VmHWM:[[:space:]]*\([0-9]*\).*/\1/p' /proc/$pid/statu
 echo "rss_kib=$(sed -n 's/^VmRSS:[[:space:]]*\([0-9]*\).*/\1/p' /proc/$pid/status)"
 echo "ticks=$(cut -d' ' -f14,15 /proc/$pid/stat | tr ' ' '+')"
 echo "clk_tck=$(getconf CLK_TCK)"
+echo "sched_ns=$(cut -d' ' -f1 /proc/$pid/schedstat 2>/dev/null)"
 echo "as_req=$(grep -c 'AS_REQ' /var/log/krb5kdc.log 2>/dev/null)"
 echo "tgs_req=$(grep -c 'TGS_REQ' /var/log/krb5kdc.log 2>/dev/null)"
 echo "db_bytes=$(cat /var/lib/krb5kdc/principal* 2>/dev/null | wc -c)"
@@ -95,10 +96,12 @@ def kdc_stats(compose: Compose) -> dict[str, int]:
 
     utime, _, stime = kv.get("ticks", "0+0").partition("+")
     tck = num("clk_tck") or 100
+    # schedstat counts CPU time in ns; /proc/<pid>/stat only in clock ticks (usually 10 ms)
+    cpu_ns = num("sched_ns") or (int(utime or 0) + int(stime or 0)) * 1_000_000_000 // tck
     return {
         "kdc_peak_rss_bytes": num("hwm_kib") * 1024,
         "kdc_rss_bytes": num("rss_kib") * 1024,
-        "kdc_cpu_ns": (int(utime or 0) + int(stime or 0)) * 1_000_000_000 // tck,
+        "kdc_cpu_ns": cpu_ns,
         "kdc_as_req": num("as_req"),
         "kdc_tgs_req": num("tgs_req"),
         "kdc_db_bytes": num("db_bytes"),
