@@ -233,10 +233,21 @@ class QKDConfig:
 ## Testing
 
 Each interface ships with a **mock** that other workstreams can develop against from day 1, and with
-**contract tests** in `tests/contract/` that both the real component and the mock must pass. For
-auth, that means a new scheme is added to the list in `test_authenticator_contract.py` and must pass
-the shared tests plus the attack tests (tamper, replay, reflection, unenrolled node). Reference
-implementations of the small interfaces are in `src/qkdsim/mocks.py`.
+**contract tests** that both the real component and the mock must pass. Reference implementations of
+the small interfaces are gathered in `src/qkdsim/mocks.py`.
+
+What exists so far:
+
+| Interface | Implementations | Contract tests |
+| --- | --- | --- |
+| `Channel` | `InMemoryChannel`, `TcpChannel`, and the wrappers `MeteredChannel`, `AuthenticatedChannel` (`qkdsim.channel`) | `tests/test_channel.py` |
+| `Authenticator` / `Session` | `NullAuthenticator` ("none", `qkdsim.noauth`), `PSKAuthenticator` ("psk-hmac", `qkdsim.psk`), `KerberosAuthenticator` ("kerberos", `qkdsim.kerberos`) | `tests/test_channel.py` (none, psk), `tests/test_psk_hmac.py`, `tests/test_kerberos.py` (real KDC in Docker, `QKDSIM_DOCKER_TESTS=1`) |
+| `QKDSender` / `QKDReceiver` | `Alice`, `Bob` (`qkdsim.alice`, `qkdsim.bob`): sifting and QBER estimate | `tests/test_protocol.py`, `tests/test_processes.py` |
+| `PulseSender` / `PulseReceiver` | `InProcessPulseLink`, `TcpPulseSender`, `TcpPulseReceiver` (`qkdsim.quantum`) | `tests/test_units.py` |
+| `MetricsSink` | `JsonlSink`, `ListSink` (`qkdsim.metrics`) | `tests/test_channel.py` |
+
+A new auth scheme must pass the same attack tests as the existing ones: tamper, replay, reordering,
+reflection, and a peer that is not the expected one.
 
 ## Changes from draft 1
 
@@ -258,8 +269,6 @@ implementations of the small interfaces are in `src/qkdsim/mocks.py`.
 **Carried over**
 
 - Wegman–Carter tag length and hash family (proposal: 128-bit tags with polynomial hashing over GF(2¹²⁸)).
-- Where Kerberos long-term keys come from. Proposal: provisioned out of band at first, with a stretch
-  goal of refilling them over a QKD link to the KDC.
 
 **New**
 
@@ -268,10 +277,15 @@ implementations of the small interfaces are in `src/qkdsim/mocks.py`.
   and the block ID plus an offset, so both sides can compute it independently.
 - **`KeyPool` details.** How big is the initial provisioned pool, when does refill happen, and what
   exactly happens on exhaustion (A4)?
-- **Reaching the KDC.** `establish(local, peer, via)` gives Kerberos one channel. If the KDC needs its
-  own, does it go through the constructor of the Kerberos authenticator, or does `establish` change?
-
 **Settled**
 
 - ~~Whether `Session` covers both directions or one per direction.~~ One `Session` per pair; direction
   is internal to it.
+- ~~Reaching the KDC.~~ `establish` stays as it is. The KDC is reached by the Kerberos library itself
+  (MIT krb5 through GSSAPI, configured by `krb5.conf`), not through `via`. What differs between nodes
+  goes into the constructor: `KerberosAuthenticator(keytab, initiator=..., realm=..., protect=...)`.
+  The initiator also has `login()`, the AS exchange, so it can be timed apart from `establish` (TGS +
+  AP); `establish` calls it if nobody did.
+- ~~Where Kerberos long-term keys come from.~~ Provisioned out of band: the benchmark creates the
+  principals and exports their keytabs at a fresh KDC for every run. Refilling them over a QKD link to
+  the KDC stays a stretch goal.

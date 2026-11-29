@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import platform
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -29,13 +32,30 @@ def _add_run_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--keep", action="store_true", help="leave the containers after a run")
 
 
+def _host_info() -> dict[str, object]:
+    """What the numbers depend on: the machine and the Docker engine."""
+    info: dict[str, object] = {"cpus": os.cpu_count(), "platform": platform.platform(),
+                               "machine": platform.machine(), "python": platform.python_version()}
+    try:
+        info["docker"] = subprocess.run(
+            ["docker", "version", "--format", "{{.Server.Version}} ({{.Server.Os}})"],
+            capture_output=True, text=True, timeout=30).stdout.strip()
+        info["docker_mem_bytes"] = int(subprocess.run(
+            ["docker", "info", "--format", "{{.MemTotal}}"],
+            capture_output=True, text=True, timeout=30).stdout.strip() or 0)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        pass
+    return info
+
+
 def _campaign(modes: list[str], pairs: list[int], args: argparse.Namespace) -> int:
     parsed = [parse_mode(m) for m in modes]
     build_images(kdc=any(m == "kerberos" for m, _ in parsed))
     batch = batch_dir(args.out, args.batch)
     (batch / "batch.json").write_text(json.dumps(
         {"modes": modes, "pairs": pairs, "pulses": args.pulses, "repeats": args.repeats,
-         "rounds": args.rounds, "started": time.strftime("%Y-%m-%d %H:%M:%S")}, indent=1))
+         "rounds": args.rounds, "started": time.strftime("%Y-%m-%d %H:%M:%S"),
+         "host": _host_info()}, indent=1))
     total = len(parsed) * len(pairs) * args.repeats
     print(f"batch {batch}: {total} runs", flush=True)
     failures = 0
