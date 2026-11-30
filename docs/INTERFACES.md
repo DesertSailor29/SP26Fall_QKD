@@ -117,21 +117,29 @@ class QuantumLink(Protocol):           # model of the fibre: perfect, noisy, los
 class PulseSender(Protocol):   def send(self, pulses: Pulses) -> None: ...
 class PulseReceiver(Protocol): def receive(self) -> Pulses: ...
 
-class ErrorCorrector(Protocol):        # Cascade, or the leakage-formula fallback (backlog Q4 / Q7)
-    def run(self, role: Role, key: Bits, channel: Channel) -> Corrected: ...
+class ErrorCorrector(Protocol):        # Cascade, or NoCorrection (qkdsim.cascade)
+    def run(self, role: Role, key: Bits, qber: float, channel: Channel) -> Corrected: ...
 
-class PrivacyAmplifier(Protocol):      # Toeplitz hashing
+class PrivacyAmplifier(Protocol):      # ToeplitzAmplifier, or NoAmplification (qkdsim.privacy)
     def run(self, role: Role, key: Bits, out_bits: int, channel: Channel) -> Bits: ...
 ```
 
 Both sides run the same stage implementation, told apart by `Role`. `QuantumLink` is how an in-process
-runner joins a `PulseSender` to a `PulseReceiver`; in the Docker setup the same pulses travel over TCP.
+runner joins a `PulseSender` to a `PulseReceiver`; in the Docker setup the same pulses travel over TCP,
+and Bob applies the fibre model (`NoisyChannel`: noise and loss) when they arrive.
+
+`ErrorCorrector.run` takes the agreed QBER estimate because Cascade sizes its blocks from it (this
+argument was added when Cascade was built). The parties choose the output length of privacy
+amplification with `qkdsim.privacy.secret_key_length`; the amplifier only hashes.
 
 ```python
 @dataclass(frozen=True)
 class Corrected:
     key: Bits
-    leaked_bits: int        # bits disclosed during error correction
+    leaked_bits: int        # bits disclosed during error correction (incl. the confirmation hash)
+    verified: bool = True   # False: the keys still differ afterwards, so the session aborts
+    rounds: int = 0         # request/reply round trips
+    errors_corrected: int = 0
 
 @dataclass(frozen=True)
 class KeyBlock:
@@ -142,7 +150,9 @@ class KeyBlock:
     raw_bits: int           # qubits sent
     sifted_bits: int
     leaked_bits: int
-    aborted: bool           # True if QBER exceeded the threshold
+    aborted: bool
+    detected_bits: int = 0  # pulses Bob detected (fewer than raw_bits with loss)
+    abort_reason: str = ""  # "qber" | "ec_failed" | "key_too_short"
 ```
 
 ## 4. `KeyStore` + ETSI-014 API (WS2 → everyone)

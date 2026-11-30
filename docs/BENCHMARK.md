@@ -42,6 +42,14 @@ calls reuse them.
 | `--batch` | date-time | Name of the output folder under `results/` |
 | `--timeout` | `900` | Seconds a run may take before it counts as failed |
 | `--keep` | off | Leave the containers running after a run, for debugging |
+| `--error-rate` | `0.02` | Fibre model: chance a pulse's bit is flipped, so roughly the QBER. Applied at Bob. |
+| `--loss` | `0` | Fibre model: chance a pulse is lost before Bob's detector |
+| `--ec` | `cascade` | Error correction: `cascade` or `none` |
+| `--pa` | `toeplitz` | Privacy amplification: `toeplitz` or `none` |
+
+The QKD settings are recorded in `batch.json`, `run.json` and as columns of both CSVs. Keep them
+the same for every mode you compare: the number of messages per session, and so the
+per-session authentication cost, grows with the error rate.
 
 In a sweep the repeats are the outer loop. Each repeat goes through every configuration once, so
 slow drift of the machine (thermal throttling, background jobs) spreads evenly over all of them.
@@ -61,7 +69,10 @@ slow drift of the machine (thermal throttling, background jobs) spreads evenly o
    2. TCP connect to her Bob.
    3. Handshake (Kerberos: TGS with the KDC, then AP with Bob).
    4. Sends the pulses.
-   5. Runs BB84 post-processing (4 messages) through the authenticated channel.
+   5. Runs BB84 post-processing through the authenticated channel with Bob: sifting and the QBER
+      estimate (4 messages), Cascade error correction (about 2 messages per round trip, 25–45
+      round trips at 2% QBER), key confirmation and the privacy-amplification seed. That comes to
+      about 60–100 messages per session.
 5. The host waits until every container has exited, reads the KDC's counters, saves the logs, and
    removes everything, including the KDC database.
 
@@ -104,7 +115,13 @@ which is single-threaded. Waiting for the peer or the KDC counts as wall time, n
 | `auth_overhead_bytes` | Bytes the scheme added to the QKD messages (tags, counters, token headers) |
 | `hs_*`, `qkd_*` | Classical channel, handshake phase and QKD phase: `messages_sent/recv`, `bytes_sent/recv`, `round_trips` |
 | `quantum_bytes` | Size of the pulse frame on the (modelled) quantum link |
-| `pulses`, `sifted_bits`, `sample_bits`, `key_bits`, `qber`, `aborted`, `fingerprint` | The QKD result |
+| `pulses`, `detected_bits`, `sifted_bits`, `sample_bits`, `key_bits`, `qber`, `aborted`, `abort_reason`, `fingerprint` | The QKD result. `detected_bits` < `pulses` with loss. `abort_reason`: `qber` (too many errors), `ec_failed` (keys still differ after Cascade), `key_too_short` (privacy amplification left nothing). |
+| `ec_wall_ns`, `ec_cpu_ns` | Error correction, including the authentication of its messages |
+| `ec_rounds` | Cascade's request/reply round trips |
+| `ec_errors_corrected` | Bits Bob flipped (Bob only; 0 for Alice) |
+| `leaked_bits` | Bits error correction disclosed: every parity Alice revealed plus the 64-bit confirmation hash |
+| `corrected_bits`, `secret_bits` | Key length after error correction, and after privacy amplification (= `key_bits`) |
+| `pa_wall_ns`, `pa_cpu_ns` | Privacy amplification (Toeplitz hash) |
 | `storage_bytes` | Authentication material the node holds after the session. PSK: 32 bytes per peer. Kerberos: keytab, plus Alice's credential cache (TGT + service ticket). |
 | `proc_peak_rss_bytes` | Peak resident memory of the party process. Includes ~33 MiB of Python + numpy, so compare against `none`. |
 | `proc_process_cpu_ns` | Total CPU of the party process, start-up included |
@@ -138,7 +155,7 @@ For the report, on the biggest machine available:
 
 ```bash
 ./bench.sh sweep --modes none,psk,kerberos,kerberos-wrap --pairs 1,2,4,8,16,32,64 \
-                 --repeats 10 --rounds 2 --batch final
+                 --repeats 10 --rounds 2 --batch final      # default QKD settings: 2% errors
 ./bench.sh plot results/final              # round 0: first contact
 ./bench.sh plot results/final --round 1    # round 1: Kerberos tickets cached
 ```
@@ -155,6 +172,10 @@ For the report, on the biggest machine available:
 
 ## How to read the numbers
 
+- **Messages per session vary.** Cascade needs a different number of round trips each session
+  (it depends on where the errors fall), so `auth_msg_calls` varies between sessions and modes.
+  Compare per-message costs (`cpu_per_message` plot) as well as per-session totals, and report the
+  mean number of messages next to them.
 - **Cost of a mode = its difference from `none`.** All modes pay the same Python start-up, process
   memory and QKD work. That difference is the authentication cost.
 - **Round 0 vs later rounds.**

@@ -17,13 +17,13 @@ The week is the latest week an item should be done.
 
 | ID | Item | Prio | Wk |
 |---|---|---|---|
-| Q1 | BB84 model: random bits/bases, loss, depolarizing error rate | M | 2 |
+| Q1 | BB84 model: random bits/bases, loss, depolarizing error rate (done: `NoisyChannel`) | M | 2 |
 | Q2 | Sifting over `AuthenticatedChannel` | M | 2 |
 | Q3 | QBER estimation (sample + discard) and abort threshold (~11%) | M | 2 |
-| Q4 | Error correction: simplified Cascade, counting leaked bits | M | 3 |
-| Q5 | Privacy amplification with Toeplitz hashing; secret key length formula | M | 3 |
+| Q4 | Error correction: simplified Cascade, counting leaked bits (done: `cascade.py`, batched, 6 passes, hash confirmation) | M | 3 |
+| Q5 | Privacy amplification with Toeplitz hashing; secret key length formula (done: `privacy.py`) | M | 3 |
 | Q6 | Intercept-resend Eve; check that QBER rises to ~25% | S | 3 |
-| Q7 | Fallback: error correction via leakage formula only (if Q4 slips) | S | 3 |
+| Q7 | ~~Fallback: error correction via leakage formula only (if Q4 slips)~~ Not needed: Q4 is done, and a formula-only corrector sends no messages, which is what the benchmark measures | S | 3 |
 | Q8 | Decoy-state / finite-key effects | W | – |
 
 ## KMS + channel (WS2)
