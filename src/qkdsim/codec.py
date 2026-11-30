@@ -25,16 +25,21 @@ def encode_msg(kind: str, payload: dict[str, Any]) -> bytes:
                       sort_keys=True, separators=(",", ":")).encode()
 
 
-def decode_msg(data: bytes, kind: str) -> dict[str, Any]:
-    """Parse a message and check that it is of the expected kind; return its payload."""
+def decode_any(data: bytes, kinds: tuple[str, ...]) -> tuple[str, dict[str, Any]]:
+    """Parse a message that may be any of `kinds`; return (kind, payload)."""
     try:
         msg = json.loads(data)
         got, payload = msg["kind"], msg["payload"]
     except (ValueError, KeyError, TypeError) as e:
         raise ProtocolError(f"malformed message: {e}") from e
-    if got != kind:
-        raise ProtocolError(f"expected {kind!r}, got {got!r}")
-    return payload
+    if got not in kinds or not isinstance(payload, dict):
+        raise ProtocolError(f"expected {' or '.join(map(repr, kinds))}, got {got!r}")
+    return got, payload
+
+
+def decode_msg(data: bytes, kind: str) -> dict[str, Any]:
+    """Parse a message and check that it is of the expected kind; return its payload."""
+    return decode_any(data, (kind,))[1]
 
 
 def send_msg(channel: Channel, kind: str, payload: dict[str, Any]) -> None:
@@ -43,6 +48,10 @@ def send_msg(channel: Channel, kind: str, payload: dict[str, Any]) -> None:
 
 def recv_msg(channel: Channel, kind: str) -> dict[str, Any]:
     return decode_msg(channel.recv(), kind)
+
+
+def recv_any(channel: Channel, kinds: tuple[str, ...]) -> tuple[str, dict[str, Any]]:
+    return decode_any(channel.recv(), kinds)
 
 
 def encode_bits(bits: np.ndarray) -> dict[str, Any]:

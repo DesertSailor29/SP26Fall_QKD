@@ -50,6 +50,19 @@ def test_eve_sits_on_the_quantum_link(tmp_path):
         spec(tmp_path, pairs=2, eve=True)
 
 
+def test_fibre_model_goes_to_bob_and_post_processing_to_both(tmp_path):
+    doc = gen.build(spec(tmp_path, pairs=1, error_rate=0.05, loss=0.5, ec="none", pa="none"))
+    bob, alice = doc["services"]["bob1"]["command"], doc["services"]["alice1"]["command"]
+    assert bob[bob.index("--error-rate") + 1] == "0.05" and bob[bob.index("--loss") + 1] == "0.5"
+    assert "--error-rate" not in alice and "--loss" not in alice
+    for cmd in (alice, bob):
+        assert cmd[cmd.index("--ec") + 1] == "none" and cmd[cmd.index("--pa") + 1] == "none"
+    with pytest.raises(ValueError):
+        spec(tmp_path, loss=1.0)
+    with pytest.raises(ValueError):
+        spec(tmp_path, ec="ldpc")
+
+
 def test_spec_validation_and_dirs(tmp_path):
     with pytest.raises(ValueError):
         spec(tmp_path, mode="ldap")

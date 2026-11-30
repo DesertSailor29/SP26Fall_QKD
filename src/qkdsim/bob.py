@@ -19,41 +19,65 @@ import numpy as np
 
 from qkdsim import channel as net
 from qkdsim import party
-from qkdsim.bb84 import key_block
+from qkdsim.bb84 import key_block, post_process
+from qkdsim.cascade import make_corrector
 from qkdsim.channel import AuthenticatedChannel, MeteredChannel, TcpChannel
 from qkdsim.codec import ProtocolError, decode_bits, encode_bits, recv_msg, send_msg
-from qkdsim.interfaces import Channel, KeyBlock, PulseReceiver, QKDConfig
+from qkdsim.interfaces import (
+    Channel,
+    ErrorCorrector,
+    KeyBlock,
+    PrivacyAmplifier,
+    PulseReceiver,
+    QKDConfig,
+    Role,
+)
 from qkdsim.metrics import MeteredSession, Timer
-from qkdsim.quantum import TcpPulseReceiver, measure
+from qkdsim.privacy import make_amplifier
+from qkdsim.quantum import FibreReceiver, NoisyChannel, TcpPulseReceiver, measure
 from qkdsim.rng import RandomSource, SystemRandom
 from qkdsim.sifting import sift
 
 
 class Bob:
-    """One BB84 session on Bob's side. After run(), the intermediate results stay readable."""
+    """One BB84 session on Bob's side. After run(), the intermediate results stay readable
+    (see Alice)."""
 
     def __init__(self, rng: RandomSource | None = None, config: QKDConfig | None = None,
-                 local: str = "bob", peer: str = "alice", block_id: int = 0) -> None:
+                 local: str = "bob", peer: str = "alice", block_id: int = 0,
+                 corrector: ErrorCorrector | None = None,
+                 amplifier: PrivacyAmplifier | None = None) -> None:
         self.rng = rng if rng is not None else SystemRandom()
         self.config = config if config is not None else QKDConfig()
         self.local, self.peer, self.block_id = local, peer, block_id
+        self.corrector = corrector if corrector is not None else make_corrector(
+            self.config.error_correction, self.rng, self.config.cascade_passes)
+        self.amplifier = amplifier if amplifier is not None else make_amplifier(
+            self.config.privacy_amplification, self.rng)
         self.bases: np.ndarray | None = None
         self.results: np.ndarray | None = None
+        self.detected_bits = 0
         self.sifted_key: np.ndarray | None = None
         self.sample_size = 0
         self.qber: float | None = None
         self.key: np.ndarray | None = None
+        self.leaked_bits = 0
+        self.abort_reason = ""
+        self.stats: dict[str, int] = {}
 
     def run(self, quantum: PulseReceiver, classical: Channel) -> KeyBlock:
         pulses = quantum.receive()
         self.bases = self.rng.bits(len(pulses))
         self.results = measure(pulses, self.bases, self.rng)
-        send_msg(classical, "bases", {"bases": encode_bits(self.bases)})
+        detected = pulses.detected()   # lost pulses never click
+        self.detected_bits = int(detected.sum())
+        send_msg(classical, "bases", {"detected": encode_bits(detected),
+                                      "bases": encode_bits(self.bases[detected])})
 
         mask = decode_bits(recv_msg(classical, "sift")["mask"]).astype(bool)
-        if mask.shape != self.results.shape:
-            raise ProtocolError("sift mask does not fit the pulses received")
-        self.sifted_key = sift(self.results, mask)
+        if mask.shape != (self.detected_bits,):
+            raise ProtocolError("sift mask does not fit the pulses detected")
+        self.sifted_key = sift(self.results[detected], mask)
 
         msg = recv_msg(classical, "sample")
         sample = decode_bits(msg["mask"]).astype(bool)
@@ -65,10 +89,15 @@ class Bob:
         self.sample_size = int(sample.sum())
         self.qber = errors / self.sample_size
         send_msg(classical, "qber", {"qber": self.qber})
-        self.key = self.sifted_key[~sample].copy()
+        remaining = self.sifted_key[~sample].copy()
+        done = post_process(Role.BOB, remaining, self.qber, self.config, self.corrector,
+                            self.amplifier, classical)
+        self.key, self.leaked_bits = done.key, done.leaked_bits
+        self.abort_reason, self.stats = done.abort_reason, done.stats
         return key_block(self.local, self.peer, self.block_id, self.key, self.qber,
                          raw_bits=len(pulses), sifted_bits=len(self.sifted_key),
-                         threshold=self.config.qber_threshold)
+                         leaked_bits=self.leaked_bits, abort_reason=self.abort_reason,
+                         detected_bits=self.detected_bits)
 
 
 def run(args: argparse.Namespace) -> int:
@@ -80,7 +109,8 @@ def run(args: argparse.Namespace) -> int:
     classical_server = net.listen(args.classical_port)
     quantum_server = net.listen(args.quantum_port)
     rec.log(f"mode {rec.variant}; listening: classical :{args.classical_port}, "
-            f"quantum :{args.quantum_port}")
+            f"quantum :{args.quantum_port}; fibre: error rate {args.error_rate:.1%}, "
+            f"loss {args.loss:.1%}")
     party.mark_ready(args)
 
     failed = False
@@ -102,7 +132,8 @@ def run(args: argparse.Namespace) -> int:
             msession = MeteredSession(session)
             classical = AuthenticatedChannel(meter, msession)
             bob = Bob(SystemRandom(), config, me, args.peer, block_id=rnd)
-            pulses = TcpPulseReceiver(quantum_server)
+            pulses = FibreReceiver(TcpPulseReceiver(quantum_server),
+                                   NoisyChannel(SystemRandom(), args.error_rate, args.loss))
             with Timer() as t:
                 block = bob.run(pulses, classical)
             m.update(qkd_wall_ns=t.wall_ns, qkd_cpu_ns=t.cpu_ns,
@@ -110,7 +141,7 @@ def run(args: argparse.Namespace) -> int:
             m["end_ns"] = time.time_ns() - t0
             m.update(party.session_metrics(meter, msession, block, auth, me,
                                           key_bits=len(bob.key)))
-            m["sample_bits"] = bob.sample_size
+            m.update(sample_bits=bob.sample_size, **bob.stats)
             rec.emit("qkd", "session", **m)
             party.report(rec, bob, block, args.show)
         except Exception as e:  # noqa: BLE001 - record and carry on with the next round
@@ -130,7 +161,16 @@ def main(argv: list[str] | None = None) -> int:
     party.add_common_args(p, default_id="bob", default_peer="alice")
     p.add_argument("--classical-port", type=int, default=party.CLASSICAL_PORT)
     p.add_argument("--quantum-port", type=int, default=party.QUANTUM_PORT)
-    return run(p.parse_args(argv))
+    p.add_argument("--error-rate", type=float, default=party.DEFAULT_ERROR_RATE,
+                   help="fibre model: chance that a pulse's bit is flipped (~ the QBER)")
+    p.add_argument("--loss", type=float, default=0.0,
+                   help="fibre model: chance that a pulse is lost before Bob's detector")
+    args = p.parse_args(argv)
+    if not 0 <= args.error_rate <= 0.5:
+        p.error("--error-rate must be in [0, 0.5]")
+    if not 0 <= args.loss < 1:
+        p.error("--loss must be in [0, 1)")
+    return run(args)
 
 
 if __name__ == "__main__":

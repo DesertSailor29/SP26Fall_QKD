@@ -33,6 +33,7 @@ CLASSICAL_PORT = 5000
 QUANTUM_PORT = 5001
 REALM = "PROJECT.TEST"
 MODES = ("none", "psk", "kerberos")
+DEFAULT_ERROR_RATE = 0.02   # fibre model default: a typical deployed link has a QBER of 1-3%
 _DEFAULTS = QKDConfig()
 
 
@@ -67,12 +68,17 @@ def add_common_args(p: argparse.ArgumentParser, default_id: str, default_peer: s
                    help="QBER abort threshold")
     p.add_argument("--sample-fraction", type=float, default=_DEFAULTS.sample_fraction,
                    help="share of the sifted key sacrificed for the QBER estimate")
+    p.add_argument("--ec", choices=("cascade", "none"), default=_DEFAULTS.error_correction,
+                   help="error correction (both sides must agree)")
+    p.add_argument("--pa", choices=("toeplitz", "none"), default=_DEFAULTS.privacy_amplification,
+                   help="privacy amplification (both sides must agree)")
 
 
 def qkd_config(args: argparse.Namespace) -> QKDConfig:
     if not 0 < args.sample_fraction <= 1:
         raise SystemExit("--sample-fraction must be in (0, 1]")
-    return QKDConfig(sample_fraction=args.sample_fraction, qber_threshold=args.threshold)
+    return QKDConfig(sample_fraction=args.sample_fraction, qber_threshold=args.threshold,
+                     error_correction=args.ec, privacy_amplification=args.pa)
 
 
 def variant_name(args: argparse.Namespace) -> str:
@@ -185,19 +191,38 @@ def session_metrics(meter: MeteredChannel, msession: MeteredSession, block: KeyB
     out.update(
         auth_msg_calls=msession.calls, auth_msg_cpu_ns=msession.cpu_ns,
         auth_msg_wall_ns=msession.wall_ns, auth_overhead_bytes=msession.overhead_bytes,
-        pulses=block.raw_bits, sifted_bits=block.sifted_bits, key_bits=key_bits,
-        qber=block.qber, aborted=block.aborted,
+        pulses=block.raw_bits, detected_bits=block.detected_bits,
+        sifted_bits=block.sifted_bits, leaked_bits=block.leaked_bits, key_bits=key_bits,
+        qber=block.qber, aborted=block.aborted, abort_reason=block.abort_reason,
         fingerprint=fingerprint(block.key) if not block.aborted else "",
         storage_bytes=auth.storage_bytes(me),
     )
     return out
 
 
+ABORT_TEXT = {
+    "qber": "error rate too high, the channel may be eavesdropped",
+    "ec_failed": "the keys still differ after error correction",
+    "key_too_short": "nothing left after privacy amplification (too much leaked)",
+}
+
+
 def report(rec: Recorder, party: Any, block: KeyBlock, show: int) -> None:
-    rec.log(f"sifted key: {block.sifted_bits} bits; QBER {block.qber:.1%} on "
+    lost = block.raw_bits - block.detected_bits
+    rec.log(f"detected {block.detected_bits} of {block.raw_bits} pulses"
+            + (f" ({lost} lost)" if lost else "")
+            + f"; sifted key: {block.sifted_bits} bits; QBER {block.qber:.1%} on "
             f"{party.sample_size} sample bits (abort above {party.config.qber_threshold:.0%})")
+    st = party.stats
+    if "corrected_bits" in st and party.config.error_correction != "none":
+        fixed = f", {st['ec_errors_corrected']} errors fixed" if rec.role == "bob" else ""
+        rec.log(f"error correction ({party.config.error_correction}): {st['ec_rounds']} round "
+                f"trips, {block.leaked_bits} bits leaked{fixed}")
+    if "pa_wall_ns" in st and party.config.privacy_amplification != "none":
+        rec.log(f"privacy amplification: {st['corrected_bits']} -> {len(party.key)} bits")
     if block.aborted:
-        rec.log("ABORT: error rate too high, the channel may be eavesdropped; key discarded")
+        rec.log(f"ABORT: {ABORT_TEXT.get(block.abort_reason, block.abort_reason)}; "
+                "key discarded")
         return
     if show:
         bits = "".join(map(str, party.key[:show]))

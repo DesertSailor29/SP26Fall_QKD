@@ -19,11 +19,21 @@ import numpy as np
 
 from qkdsim import channel as net
 from qkdsim import party
-from qkdsim.bb84 import key_block, sample_size
+from qkdsim.bb84 import key_block, post_process, sample_size
+from qkdsim.cascade import make_corrector
 from qkdsim.channel import AuthenticatedChannel, MeteredChannel, TcpChannel
 from qkdsim.codec import ProtocolError, decode_bits, encode_bits, recv_msg, send_msg
-from qkdsim.interfaces import Channel, KeyBlock, PulseSender, QKDConfig
+from qkdsim.interfaces import (
+    Channel,
+    ErrorCorrector,
+    KeyBlock,
+    PrivacyAmplifier,
+    PulseSender,
+    QKDConfig,
+    Role,
+)
 from qkdsim.metrics import MeteredSession, Timer
+from qkdsim.privacy import make_amplifier
 from qkdsim.quantum import Pulses, TcpPulseSender
 from qkdsim.rng import RandomSource, SystemRandom
 from qkdsim.sifting import matching_mask, sift
@@ -33,19 +43,31 @@ __all__ = ["Alice", "main", "run", "sample_size"]
 
 class Alice:
     """One BB84 session on Alice's side. After run(), the intermediate results stay readable
-    (sifted_key, sample_size, qber, key) for logging and tests."""
+    (sifted_key, sample_size, qber, key, stats) for logging and tests. `key` is the final key
+    (empty if the session aborted). Error correction and privacy amplification follow `config`
+    unless a corrector or amplifier is passed in."""
 
     def __init__(self, rng: RandomSource | None = None, config: QKDConfig | None = None,
-                 local: str = "alice", peer: str = "bob", block_id: int = 0) -> None:
+                 local: str = "alice", peer: str = "bob", block_id: int = 0,
+                 corrector: ErrorCorrector | None = None,
+                 amplifier: PrivacyAmplifier | None = None) -> None:
         self.rng = rng if rng is not None else SystemRandom()
         self.config = config if config is not None else QKDConfig()
         self.local, self.peer, self.block_id = local, peer, block_id
+        self.corrector = corrector if corrector is not None else make_corrector(
+            self.config.error_correction, self.rng, self.config.cascade_passes)
+        self.amplifier = amplifier if amplifier is not None else make_amplifier(
+            self.config.privacy_amplification, self.rng)
         self.bits: np.ndarray | None = None
         self.bases: np.ndarray | None = None
+        self.detected_bits = 0
         self.sifted_key: np.ndarray | None = None
         self.sample_size = 0
         self.qber: float | None = None
         self.key: np.ndarray | None = None
+        self.leaked_bits = 0
+        self.abort_reason = ""
+        self.stats: dict[str, int] = {}
 
     def run(self, n_pulses: int, quantum: PulseSender, classical: Channel) -> KeyBlock:
         if n_pulses <= 0:
@@ -53,12 +75,15 @@ class Alice:
         self.bits, self.bases = self.rng.bits(n_pulses), self.rng.bits(n_pulses)
         quantum.send(Pulses(bits=self.bits.copy(), bases=self.bases.copy()))
 
-        bob_bases = decode_bits(recv_msg(classical, "bases")["bases"])
-        if bob_bases.shape != self.bases.shape:
-            raise ProtocolError("Bob announced a different number of bases than pulses sent")
-        mask = matching_mask(self.bases, bob_bases)
+        msg = recv_msg(classical, "bases")
+        detected = decode_bits(msg["detected"]).astype(bool)
+        bob_bases = decode_bits(msg["bases"])
+        if detected.shape != self.bases.shape or bob_bases.shape != (int(detected.sum()),):
+            raise ProtocolError("Bob's detection report does not fit the pulses sent")
+        self.detected_bits = int(detected.sum())
+        mask = matching_mask(self.bases[detected], bob_bases)
         send_msg(classical, "sift", {"mask": encode_bits(mask)})
-        self.sifted_key = sift(self.bits, mask)
+        self.sifted_key = sift(self.bits[detected], mask)
 
         # Reveal a random sample of the sifted key so Bob can count errors on it.
         n = len(self.sifted_key)
@@ -67,12 +92,16 @@ class Alice:
         sample[self.rng.sample(n, self.sample_size)] = True
         send_msg(classical, "sample", {"mask": encode_bits(sample),
                                        "bits": encode_bits(self.sifted_key[sample])})
-        self.key = self.sifted_key[~sample].copy()
+        remaining = self.sifted_key[~sample].copy()
 
         self.qber = float(recv_msg(classical, "qber")["qber"])
+        done = post_process(Role.ALICE, remaining, self.qber, self.config, self.corrector,
+                            self.amplifier, classical)
+        self.key, self.leaked_bits = done.key, done.leaked_bits
+        self.abort_reason, self.stats = done.abort_reason, done.stats
         return key_block(self.local, self.peer, self.block_id, self.key, self.qber,
-                         raw_bits=n_pulses, sifted_bits=n,
-                         threshold=self.config.qber_threshold)
+                         raw_bits=n_pulses, sifted_bits=n, leaked_bits=self.leaked_bits,
+                         abort_reason=self.abort_reason, detected_bits=self.detected_bits)
 
 
 def run(args: argparse.Namespace) -> int:
@@ -123,7 +152,7 @@ def run(args: argparse.Namespace) -> int:
             m["end_ns"] = time.time_ns() - t0
             m.update(party.session_metrics(meter, msession, block, auth, me,
                                           key_bits=len(alice.key)))
-            m["sample_bits"] = alice.sample_size
+            m.update(sample_bits=alice.sample_size, **alice.stats)
             rec.emit("qkd", "session", **m)
             party.report(rec, alice, block, args.show)
         except Exception as e:  # noqa: BLE001 - record and carry on with the next round
@@ -140,7 +169,7 @@ def run(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="qkdsim.alice", description="Run Alice, the sender.")
     party.add_common_args(p, default_id="alice", default_peer="bob")
-    p.add_argument("-n", "--pulses", type=int, default=1000, help="qubits to send per session")
+    p.add_argument("-n", "--pulses", type=int, default=10_000, help="qubits to send per session")
     p.add_argument("--bob", default=f"bob:{party.CLASSICAL_PORT}", help="Bob's classical host:port")
     p.add_argument("--quantum", default=f"bob:{party.QUANTUM_PORT}",
                    help="where the quantum link goes, host:port (Bob, or Eve to tap it)")

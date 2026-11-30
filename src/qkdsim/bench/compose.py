@@ -38,6 +38,10 @@ class RunSpec:
     rounds: int = 1
     krb_protect: str = "mic"
     eve: bool = False
+    error_rate: float = 0.02   # fibre model, applied where the fibre ends (Bob)
+    loss: float = 0.0
+    ec: str = "cascade"
+    pa: str = "toeplitz"
     repeat: int = 0
     realm: str = REALM
     extra_party_args: list[str] = field(default_factory=list)
@@ -51,6 +55,10 @@ class RunSpec:
             raise ValueError("pairs must be at least 1")
         if self.eve and self.pairs != 1:
             raise ValueError("Eve is only supported with a single pair (the demo)")
+        if not 0 <= self.error_rate <= 0.5 or not 0 <= self.loss < 1:
+            raise ValueError("error_rate must be in [0, 0.5] and loss in [0, 1)")
+        if self.ec not in ("cascade", "none") or self.pa not in ("toeplitz", "none"):
+            raise ValueError("ec must be cascade|none and pa toeplitz|none")
 
     @property
     def variant(self) -> str:
@@ -109,12 +117,13 @@ def build(spec: RunSpec, kdc_password: str = "") -> dict[str, Any]:
     common = ["--mode", spec.mode, "--run-id", spec.run_id, "--results", "/results",
               "--start-file", "/control/start", "--rounds", str(spec.rounds),
               "--krb-protect", spec.krb_protect, "--realm", spec.realm,
-              *spec.extra_party_args]
+              "--ec", spec.ec, "--pa", spec.pa, *spec.extra_party_args]
     services: dict[str, Any] = {}
     for alice, bob in spec.pair_names():
         quantum = "eve1" if spec.eve else bob
         services[bob] = _party(spec, bob, [
-            "bob", "--id", bob, "--peer", alice, *common])
+            "bob", "--id", bob, "--peer", alice, "--error-rate", str(spec.error_rate),
+            "--loss", str(spec.loss), *common])
         services[alice] = _party(spec, alice, [
             "alice", "--id", alice, "--peer", bob, "-n", str(spec.pulses),
             "--bob", f"{bob}:{CLASSICAL_PORT}", "--quantum", f"{quantum}:{QUANTUM_PORT}",

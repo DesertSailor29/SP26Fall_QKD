@@ -68,6 +68,10 @@ class QKDConfig:
     qber_threshold: float = 0.11    # abort above this
     seed: int | None = None         # None = OS randomness, int = reproducible run
     rtt_ns: int = 0                 # simulated round-trip time of the classical channel
+    error_correction: str = "cascade"        # "cascade" | "none"
+    cascade_passes: int = 6         # 4 (the original) leaves ~1% of keys with an error pair
+    privacy_amplification: str = "toeplitz"  # "toeplitz" | "none"
+    pa_epsilon: float = 1e-10       # privacy-amplification failure probability (sets the margin)
 
 # --------------------------------------------------------------------------------------------
 # Channel (classical, raw)
@@ -160,17 +164,20 @@ class QuantumLink(Protocol):
 @dataclass(frozen=True)
 class Corrected:
     key: Bits
-    leaked_bits: int  # bits disclosed over the public channel while correcting errors
+    leaked_bits: int           # bits disclosed over the public channel while correcting errors
+    verified: bool = True      # False: the keys still differ after correction (abort)
+    rounds: int = 0            # request/reply round trips the correction took
+    errors_corrected: int = 0  # bits Bob flipped (0 on Alice's side)
 
 
 class ErrorCorrector(Protocol):
-    """Makes Alice's and Bob's keys identical. Both sides run the same implementation.
+    """Makes Alice's and Bob's keys identical. Both sides run the same implementation; Alice's
+    key is the reference. `qber` is the estimate both sides agreed on (it sets block sizes).
 
-    Two planned implementations: real Cascade, and a "leakage formula only" fallback that doesn't
-    exchange anything and just reports f * h(QBER) * n leaked bits (backlog Q4 / Q7).
+    Implementations: Cascade, and NoCorrection (qkdsim.cascade).
     """
 
-    def run(self, role: Role, key: Bits, channel: Channel) -> Corrected: ...
+    def run(self, role: Role, key: Bits, qber: float, channel: Channel) -> Corrected: ...
 
 
 class PrivacyAmplifier(Protocol):
@@ -189,6 +196,8 @@ class KeyBlock:
     sifted_bits: int
     leaked_bits: int
     aborted: bool
+    detected_bits: int = 0   # pulses Bob detected (= raw_bits without loss)
+    abort_reason: str = ""   # "" | "qber" | "ec_failed" | "key_too_short"
 
 
 class QKDSender(Protocol):
