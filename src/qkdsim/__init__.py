@@ -1,8 +1,9 @@
 """qkdsim: a software simulation of BB84 quantum key distribution with a swappable
 authenticator on the classical channel (none, pre-shared key, Kerberos) and a benchmark harness.
 
-The quantum part covers prepare, measure, sift and the QBER estimate, with an optional
-intercept-resend Eve; error correction and privacy amplification are not implemented yet.
+The quantum part covers prepare, a fibre with noise and loss, measure, sift, the QBER estimate,
+error correction (Cascade) and privacy amplification (Toeplitz), with an optional
+intercept-resend Eve.
 """
 
 __all__ = ["BB84Result", "run_bb84"]

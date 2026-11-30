@@ -144,9 +144,10 @@ def test_in_process_pulse_link_applies_the_quantum_link():
 
 def test_key_block_and_link_id():
     key = np.array([1, 0, 1, 1, 0, 0, 0, 1, 1], np.uint8)
-    b = key_block("bob1", "alice1", 3, key, qber=0.0, raw_bits=40, sifted_bits=20, threshold=0.11)
+    b = key_block("bob1", "alice1", 3, key, qber=0.0, raw_bits=40, sifted_bits=20)
     assert b.link_id == link_id("alice1", "bob1") == "alice1--bob1"
     assert b.key == np.packbits(key).tobytes() and not b.aborted and b.block_id == 3
-    bad = key_block("a", "b", 0, key, qber=0.2, raw_bits=40, sifted_bits=20, threshold=0.11)
+    assert b.detected_bits == 40 and b.abort_reason == ""
+    bad = key_block("a", "b", 0, key, qber=0.2, raw_bits=40, sifted_bits=20, abort_reason="qber")
     assert bad.aborted and bad.key == b""
     assert len(fingerprint(b.key)) == 16 and fingerprint(b.key) != fingerprint(b"")

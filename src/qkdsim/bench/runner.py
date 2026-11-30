@@ -92,6 +92,7 @@ def run_once(spec: RunSpec, *, timeout: float = 900, keep: bool = False,
         "run_id": spec.run_id, "mode": spec.mode, "variant": spec.variant,
         "pairs": spec.pairs, "pulses": spec.pulses, "rounds": spec.rounds,
         "krb_protect": spec.krb_protect, "eve": spec.eve, "repeat": spec.repeat,
+        "error_rate": spec.error_rate, "loss": spec.loss, "ec": spec.ec, "pa": spec.pa,
         "started": time.time(),
     }
     compose.down()   # leftovers of an interrupted run

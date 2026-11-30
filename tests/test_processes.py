@@ -44,7 +44,7 @@ def wait_for(path, timeout=10):
         time.sleep(0.02)
 
 
-def pair(tmp_path, mode, rounds=1, pulses=2000):
+def pair(tmp_path, mode, rounds=1, pulses=4000, bob_args=()):
     cport, qport = free_ports(2)
     common = ["--mode", mode, "--rounds", str(rounds), "--run-id", "t1",
               "--start-file", str(tmp_path / "start")]
@@ -53,7 +53,8 @@ def pair(tmp_path, mode, rounds=1, pulses=2000):
         key.write_bytes(secrets.token_bytes(32))
         common += ["--psk-file", str(key)]
     bob = node("bob", "--id", "bob1", "--peer", "alice1", "--classical-port", str(cport),
-               "--quantum-port", str(qport), "--results", str(tmp_path / "bob1"), *common)
+               "--quantum-port", str(qport), "--results", str(tmp_path / "bob1"), *bob_args,
+               *common)
     alice = node("alice", "--id", "alice1", "--peer", "bob1", "-n", str(pulses),
                  "--bob", f"127.0.0.1:{cport}", "--quantum", f"127.0.0.1:{qport}",
                  "--results", str(tmp_path / "alice1"), *common)
@@ -66,7 +67,7 @@ def pair(tmp_path, mode, rounds=1, pulses=2000):
 
 @pytest.mark.parametrize("mode", ["none", "psk"])
 def test_processes_agree_and_record_events(tmp_path, mode):
-    alice, bob, t0 = pair(tmp_path, mode, rounds=2)
+    alice, bob, t0 = pair(tmp_path, mode, rounds=2, bob_args=("--loss", "0.3"))
     out_a, out_b = finish(alice), finish(bob)
     assert "ABORT" not in out_a + out_b
     assert fingerprint(out_a) == fingerprint(out_b) and len(fingerprint(out_a)) == 2
@@ -81,8 +82,13 @@ def test_processes_agree_and_record_events(tmp_path, mode):
         assert x["fingerprint"] == y["fingerprint"] != ""
         assert x["ready_ns"] > 0 and x["t_start_ns"] >= 0   # nobody starts before T0
         assert x["qkd_bytes_sent"] == y["qkd_bytes_recv"] > 0
-        assert x["auth_msg_calls"] == 4
-        assert x["auth_overhead_bytes"] == (0 if mode == "none" else 4 * 40)
+        # sifting (4) + Cascade (start, query/parity per round, done, verify, result) + PA seed
+        assert x["ec_rounds"] == y["ec_rounds"] > 0
+        assert x["auth_msg_calls"] == y["auth_msg_calls"] == 4 + 4 + 2 * x["ec_rounds"] + 1
+        assert x["auth_overhead_bytes"] == (0 if mode == "none" else x["auth_msg_calls"] * 40)
+        assert x["leaked_bits"] == y["leaked_bits"] > 0 and x["abort_reason"] == ""
+        assert 2400 < x["detected_bits"] == y["detected_bits"] < 3200   # 30% lost
+        assert x["key_bits"] == y["key_bits"] == x["secret_bits"] < x["corrected_bits"]
         assert a["variant"] == ("none" if mode == "none" else "psk-hmac")
     end = [e for e in ev_a if e["event"] == "process_end"][0]["extra"]
     assert end["peak_rss_bytes"] > 1_000_000

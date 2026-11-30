@@ -19,8 +19,9 @@ from typing import Any
 # Timing columns that also get a p95 and a max across the pairs of a run (the slowest pair is
 # what a user of N simultaneous links would wait for).
 SPREAD = ("ready_ns", "end_ns", "handshake_wall_ns", "as_wall_ns", "tgs_wall_ns",
-          "connect_wall_ns", "qkd_wall_ns")
-_META = ("run_id", "mode", "variant", "pairs", "pulses", "rounds", "krb_protect", "repeat")
+          "connect_wall_ns", "qkd_wall_ns", "ec_wall_ns")
+_META = ("run_id", "mode", "variant", "pairs", "pulses", "rounds", "krb_protect", "repeat",
+         "error_rate", "loss", "ec", "pa")
 
 
 def _read_events(path: Path) -> list[dict[str, Any]]:
