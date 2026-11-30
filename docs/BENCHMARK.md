@@ -183,6 +183,11 @@ For the report, on the biggest machine available:
   - Later rounds show the per-session cost once tickets are cached: AP only, no KDC request.
   - PSK has no setup in either case. Its cost is the key that has to be distributed beforehand,
     which appears in `storage_bytes` and in the scaling model, not in these timings.
+- **The KDC's listen queue is 128, not MIT's default of 5** (docs/SIMPLIFICATIONS.md #22). With 5,
+  from about 16 simultaneous pairs on, some Alices wait ~1 s for their TGT (a dropped TCP connection,
+  then libkrb5's 1 s fallback to UDP). To show that for the report, set `kdc_tcp_listen_backlog = 5`
+  in `krb5/kdc/config/kdc.conf`, run a separate batch, and set it back. Batches made before this
+  setting was added used 5.
 - **Storage scaling** is the main argument for Kerberos, and the pairs topology does not show it,
   because each node has exactly one peer here. Every node stores one 32-byte key per peer under
   PSK, but one keytab under Kerberos however many peers it has. The analytic model (backlog M3)
