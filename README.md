@@ -36,34 +36,73 @@ KMS: ETSI GS QKD 014-style key store and API
 Quantum layer: BB84 model -> sifting -> error correction -> privacy amplification
 ```
 
+Built so far: the BB84 model up to the QBER estimate (no error correction or privacy amplification
+yet), the authentication layer with none / PSK-HMAC / real MIT Kerberos, the TCP channel, and the
+benchmark harness. The KMS, Wegman–Carter, simulated latency and PQC are still open.
+
 The quantum layer is a model of BB84 (configurable error rate, loss and an optional eavesdropper),
 not a physical simulation.
 
 ## Running it
 
-Every party in its own Docker container (needs Docker with the compose plugin):
+Every party runs in its own Docker container. You need Docker with the compose plugin and
+Python 3.12+ on the host.
 
 ```bash
-./run.sh                 # Alice -> Bob
-./run.sh --eve           # Alice -> Eve -> Bob (intercept-resend; the QBER goes to ~25% and both abort)
-./run.sh --eve -n 5000   # choose how many pulses Alice sends
+./run.sh                         # one Alice-Bob pair, no authentication
+./run.sh --auth psk              # pre-shared key (HMAC-SHA256 on every message)
+./run.sh --auth kerberos         # MIT Kerberos: a KDC container, AS + TGS + AP, a MIC per message
+./run.sh --auth kerberos-wrap    # Kerberos, every message encrypted as well
+./run.sh --eve -n 5000           # Eve intercepts the quantum link: the QBER goes to ~25%, both abort
 ```
 
-Alice and Bob talk over a classical TCP link. The quantum channel is a separate link, from Alice to
-Bob, or from Alice to Eve to Bob. Neither Alice nor Bob is told whether Eve is there; they find out
-from the error rate. Each side prints a SHA-256 fingerprint of its final key so you can check that
-they match.
+Alice and Bob talk over a classical TCP link, authenticated according to the mode. The quantum link
+is a separate connection, either from Alice to Bob or from Alice to Eve to Bob. Neither Alice nor Bob
+is told whether Eve is there; they find out from the error rate. Each side prints a SHA-256
+fingerprint of its final key, so you can check that they match.
 
-The same protocol in one process, without Docker:
+### Benchmarks
+
+`./bench.sh` runs N pairs at the same moment, all of them sharing one KDC in Kerberos mode. It
+measures:
+
+- connection and handshake time (AS, TGS + AP)
+- CPU per phase and per message
+- peak memory
+- stored authentication material
+- bytes and round trips
+- the KDC's load
 
 ```bash
-pip install -e '.[dev]'
-python -m qkdsim -n 1000 [--eve]
-python -m qkdsim.node --help          # run a single party by hand (alice, bob or eve)
-python -m qkdsim.alice --help         # or start Alice / Bob from their own module
-pytest
+./bench.sh sweep --modes none,psk,kerberos,kerberos-wrap --pairs 1,2,4,8,16 --repeats 5
+./bench.sh plot results/<batch>
 ```
+
+The modes, the metrics, the output files and how to read them are described in
+[docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+### Without Docker
+
+```bash
+pip install -e '.[dev,bench]'
+python -m qkdsim -n 1000 [--auth psk] [--eve]   # Alice and Bob in one process
+python -m qkdsim.node alice --help              # one party by hand (alice, bob or eve)
+pytest                                          # QKDSIM_DOCKER_TESTS=1 also tests Kerberos against a real KDC
+```
+
+### Code map
+
+| Module | Contents |
+| --- | --- |
+| `interfaces.py` | The contracts between components (see [docs/INTERFACES.md](docs/INTERFACES.md)) |
+| `alice.py`, `bob.py` | Each side of BB84 (`QKDSender` / `QKDReceiver`), and each party as a process |
+| `party.py` | Options, choice of authenticator, coordinated start, measurements |
+| `channel.py` | In-memory and TCP channels; `MeteredChannel`, `AuthenticatedChannel` |
+| `noauth.py`, `psk.py`, `kerberos.py` | The three authentication modes |
+| `quantum.py`, `sifting.py`, `bb84.py`, `codec.py` | The BB84 model, its messages and the pulse links |
+| `metrics.py` | Event sinks, timers, memory and network readings |
+| `bench/` | The benchmark harness that runs on the host |
 
 ## Team
 
-Group of 6 students; deadline early December 2026.
+Group of 6 students; deadline 2026-12-18.

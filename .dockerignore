@@ -16,3 +16,4 @@ kdc/logs
 **/keytabs
 **/*.keytab
 **/krb5cc_*
+results

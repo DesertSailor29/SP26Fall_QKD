@@ -1,6 +1,6 @@
 # Project plan: QKD with Kerberos-authenticated classical channel
 
-**Team:** 6 · **Duration:** 6 weeks (deadline ≈ 2026-12-08) · **Effort:** ~4 h of focused work per person per day
+**Team:** 6 · **Duration:** 8 weeks (deadline 2026-12-18) · **Effort:** ~4 h of focused work per person per day
 
 ## 1. Goal
 
@@ -91,7 +91,11 @@ like integrating things and writing.
 | 3 | 11-10 → 11-16 | Components feature-complete; first end-to-end run of **variant A** |
 | 4 | 11-17 → 11-23 | **Variant B end-to-end**; benchmark harness runs both variants; STRIDE complete |
 | 5 | 11-24 → 11-30 | Measurement campaign, scaling results, attack trees; stretch goals only if weeks 1–4 are on track |
-| 6 | 12-01 → 12-08 | **Code freeze on 12-03**, then the report, presentation and buffer |
+| 6 | 12-01 → 12-07 | **Code done on Wed 12-02** (all three auth modes, benchmark harness); threat analysis started |
+| 7 | 12-08 → 12-14 | **Full measurements in and analysed by Wed 12-09** (measurement campaign, scaling model, threat analysis done); report writing |
+| 8 | 12-15 → 12-18 | Report, presentation and buffer; **deadline 12-18** |
+
+Weeks 1–5 are the original plan; the schedule was revised on 2026-11-29 when the deadline moved to 12-18.
 
 Check-ins: a 15-minute stand-up every day, and on Fridays an integration session that runs everything
 on `main`.

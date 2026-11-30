@@ -46,6 +46,5 @@ krb5cc_*
 *.nav
 *.snm
 
-# Data / results (uncomment if large outputs should stay local)
-# data/raw/
-# results/
+# Benchmark output (raw events of every run); copy what the report needs elsewhere
+results/

@@ -1,10 +1,15 @@
-# One image for every party; the container's command picks the role (alice, bob or eve).
-FROM python:3.12-slim
+# One image for every party (alice, bob, eve) and every mode (none, psk, kerberos); the
+# container's command picks the role. Debian's python3-gssapi is used because pip cannot build
+# gssapi on a slim image without compilers.
+FROM debian:trixie-slim
 
-ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app/src
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 python3-numpy python3-gssapi krb5-user \
+ && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
-COPY pyproject.toml ./
 COPY src ./src
-RUN pip install .
 
-ENTRYPOINT ["python", "-m", "qkdsim.node"]
+ENTRYPOINT ["python3", "-m", "qkdsim.node"]

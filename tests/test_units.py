@@ -1,11 +1,19 @@
 import numpy as np
 import pytest
 
-from qkdsim.alice import sample_size
-from qkdsim.quantum import InterceptResendEve, PerfectChannel, Pulses, measure
+from qkdsim.bb84 import fingerprint, key_block, link_id, sample_size
+from qkdsim.codec import ProtocolError, decode_bits, decode_msg, encode_bits, encode_msg
+from qkdsim.quantum import (
+    InProcessPulseLink,
+    InterceptResendEve,
+    PerfectChannel,
+    Pulses,
+    decode_pulses,
+    encode_pulses,
+    measure,
+)
 from qkdsim.rng import SeededRandom, SystemRandom
 from qkdsim.sifting import matching_mask, sift
-from qkdsim.transport import InMemoryTransport, TransportError, decode_bits, encode_bits
 
 # --- rng ---------------------------------------------------------------------------------------
 
@@ -58,36 +66,28 @@ def test_sifting_keeps_matching_positions():
     assert sift(np.array([1, 1, 0, 1, 0], np.uint8), mask).tolist() == [1, 0, 1]
 
 
-# --- transport ---------------------------------------------------------------------------------
+# --- codec -------------------------------------------------------------------------------------
 
-def test_send_recv_roundtrip_and_transcript():
-    t = InMemoryTransport()
-    a, b = t.endpoint("alice"), t.endpoint("bob")
-    a.send("bob", "hello", {"x": 1})
-    msg = b.recv("hello")
-    assert (msg.sender, msg.recipient, msg.payload) == ("alice", "bob", {"x": 1})
-    assert len(t.transcript) == 1 and t.transcript[0].kind == "hello"
+def test_message_roundtrip_is_canonical():
+    a = encode_msg("sift", {"b": 1, "a": [1, 2]})
+    assert a == encode_msg("sift", {"a": [1, 2], "b": 1})
+    assert decode_msg(a, "sift") == {"a": [1, 2], "b": 1}
 
 
-def test_payload_is_copied_not_shared():
-    t = InMemoryTransport()
-    a, b = t.endpoint("alice"), t.endpoint("bob")
-    payload = {"xs": [1, 2]}
-    a.send("bob", "m", payload)
-    payload["xs"].append(3)
-    assert b.recv("m").payload == {"xs": [1, 2]}
+@pytest.mark.parametrize("data", [b"not json", b'{"kind": "sift"}', b"[]"])
+def test_malformed_messages_raise_protocol_error(data):
+    with pytest.raises(ProtocolError):
+        decode_msg(data, "sift")
 
 
-def test_recv_errors():
-    t = InMemoryTransport()
-    a, b = t.endpoint("alice"), t.endpoint("bob")
-    with pytest.raises(TransportError):
-        b.recv("m")
-    a.send("bob", "m", {})
-    with pytest.raises(TransportError):
-        b.recv("other")
-    with pytest.raises(TransportError):
-        a.send("carol", "m", {})
+def test_unexpected_kind_raises_protocol_error():
+    with pytest.raises(ProtocolError):
+        decode_msg(encode_msg("qber", {}), "sift")
+
+
+def test_malformed_bit_field_raises_protocol_error():
+    with pytest.raises(ProtocolError):
+        decode_bits({"n": 100, "b64": "AA=="})
 
 
 @pytest.mark.parametrize("n", [0, 1, 8, 13, 1000])
@@ -120,3 +120,33 @@ def test_eve_resends_in_her_own_bases():
     assert np.array_equal(out.bases, eve.bases) and np.array_equal(out.bits, eve.results)
     same = eve.bases == pulses.bases
     assert np.array_equal(out.bits[same], pulses.bits[same])
+
+
+def test_pulses_codec_roundtrip():
+    rng = SeededRandom(2)
+    p = Pulses(bits=rng.bits(333), bases=rng.bits(333))
+    q = decode_pulses(encode_pulses(p))
+    assert np.array_equal(p.bits, q.bits) and np.array_equal(p.bases, q.bases)
+
+
+def test_in_process_pulse_link_applies_the_quantum_link():
+    rng = SeededRandom(3)
+    p = Pulses(bits=rng.bits(100), bases=rng.bits(100))
+    eve = InterceptResendEve(SeededRandom(4))
+    link = InProcessPulseLink(eve, timeout=1)
+    link.send(p)
+    assert np.array_equal(link.receive().bases, eve.bases)
+    with pytest.raises(TimeoutError):
+        InProcessPulseLink(timeout=0.01).receive()
+
+
+# --- bb84 helpers ------------------------------------------------------------------------------
+
+def test_key_block_and_link_id():
+    key = np.array([1, 0, 1, 1, 0, 0, 0, 1, 1], np.uint8)
+    b = key_block("bob1", "alice1", 3, key, qber=0.0, raw_bits=40, sifted_bits=20, threshold=0.11)
+    assert b.link_id == link_id("alice1", "bob1") == "alice1--bob1"
+    assert b.key == np.packbits(key).tobytes() and not b.aborted and b.block_id == 3
+    bad = key_block("a", "b", 0, key, qber=0.2, raw_bits=40, sifted_bits=20, threshold=0.11)
+    assert bad.aborted and bad.key == b""
+    assert len(fingerprint(b.key)) == 16 and fingerprint(b.key) != fingerprint(b"")

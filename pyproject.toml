@@ -4,13 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qkdsim"
-version = "0.1.0"
-description = "BB84 QKD simulation with swappable classical-channel authentication"
+version = "0.2.0"
+description = "BB84 QKD simulation with swappable classical-channel authentication (none, PSK, Kerberos) and a benchmark harness"
 requires-python = ">=3.12"
 dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
+bench = ["matplotlib>=3.8"]   # plots; the harness itself needs only the standard library
+kerberos = ["gssapi>=1.8"]     # in the containers this comes from Debian's python3-gssapi
 
 [tool.setuptools.packages.find]
 where = ["src"]

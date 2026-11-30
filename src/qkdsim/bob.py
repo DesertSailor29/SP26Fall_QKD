@@ -1,96 +1,135 @@
 """Bob, the receiver: python -m qkdsim.bob [options]
 
-He measures every incoming pulse in a random basis, then runs his side of the classical
-post-processing with Alice (message flow: see qkdsim.protocol). He owns his own randomness and
-secrets and talks to Alice only through his transport endpoint.
+`Bob` is his side of one BB84 session (interfaces.QKDReceiver). He measures every incoming pulse
+in a random basis, then runs his side of the post-processing with Alice over the classical channel
+(message flow: see qkdsim.bb84).
 
-As a process he listens on two ports, one per channel. Alice connects to the classical one; the
-quantum one is reached by Alice, or by Eve when she taps the link.
+As a process (`run`), he listens on two ports, one per channel, and serves a fixed number of
+sessions from his one peer. Alice connects to the classical port; the quantum port is reached by
+Alice, or by Eve when she taps the link. He waits for Alice as long as it takes.
 """
+
+from __future__ import annotations
 
 import argparse
 import sys
+import time
 
 import numpy as np
 
-from qkdsim import net
-from qkdsim.node import CLASSICAL_PORT, QUANTUM_PORT, add_common_args, bits_str, log, report
-from qkdsim.quantum import Pulses, measure
+from qkdsim import channel as net
+from qkdsim import party
+from qkdsim.bb84 import key_block
+from qkdsim.channel import AuthenticatedChannel, MeteredChannel, TcpChannel
+from qkdsim.codec import ProtocolError, decode_bits, encode_bits, recv_msg, send_msg
+from qkdsim.interfaces import Channel, KeyBlock, PulseReceiver, QKDConfig
+from qkdsim.metrics import MeteredSession, Timer
+from qkdsim.quantum import TcpPulseReceiver, measure
 from qkdsim.rng import RandomSource, SystemRandom
 from qkdsim.sifting import sift
-from qkdsim.transport import Endpoint, decode_bits, encode_bits
 
 
 class Bob:
-    def __init__(self, endpoint: Endpoint, rng: RandomSource, peer: str = "alice") -> None:
-        self.endpoint = endpoint
-        self.rng = rng
-        self.peer = peer
-        self._bases: np.ndarray | None = None
-        self._results: np.ndarray | None = None
+    """One BB84 session on Bob's side. After run(), the intermediate results stay readable."""
+
+    def __init__(self, rng: RandomSource | None = None, config: QKDConfig | None = None,
+                 local: str = "bob", peer: str = "alice", block_id: int = 0) -> None:
+        self.rng = rng if rng is not None else SystemRandom()
+        self.config = config if config is not None else QKDConfig()
+        self.local, self.peer, self.block_id = local, peer, block_id
+        self.bases: np.ndarray | None = None
+        self.results: np.ndarray | None = None
         self.sifted_key: np.ndarray | None = None
         self.sample_size = 0
         self.qber: float | None = None
         self.key: np.ndarray | None = None
 
-    def measure(self, pulses: Pulses) -> None:
-        self._bases = self.rng.bits(len(pulses))
-        self._results = measure(pulses, self._bases, self.rng)
+    def run(self, quantum: PulseReceiver, classical: Channel) -> KeyBlock:
+        pulses = quantum.receive()
+        self.bases = self.rng.bits(len(pulses))
+        self.results = measure(pulses, self.bases, self.rng)
+        send_msg(classical, "bases", {"bases": encode_bits(self.bases)})
 
-    def announce_bases(self) -> None:
-        self.endpoint.send(self.peer, "bases", {"bases": encode_bits(self._bases)})
+        mask = decode_bits(recv_msg(classical, "sift")["mask"]).astype(bool)
+        if mask.shape != self.results.shape:
+            raise ProtocolError("sift mask does not fit the pulses received")
+        self.sifted_key = sift(self.results, mask)
 
-    def sift(self) -> np.ndarray:
-        msg = self.endpoint.recv("sift")
-        mask = decode_bits(msg.payload["mask"]).astype(bool)
-        self.sifted_key = sift(self._results, mask)
-        return self.sifted_key
-
-    def estimate_qber(self) -> float:
-        msg = self.endpoint.recv("sample")
-        mask = decode_bits(msg.payload["mask"]).astype(bool)
-        if mask.shape != self.sifted_key.shape or not mask.any():
-            raise ValueError("sample mask does not fit the sifted key")
-        alice_bits = decode_bits(msg.payload["bits"])
-        errors = int(np.count_nonzero(alice_bits != self.sifted_key[mask]))
-        self.sample_size = int(mask.sum())
+        msg = recv_msg(classical, "sample")
+        sample = decode_bits(msg["mask"]).astype(bool)
+        alice_bits = decode_bits(msg["bits"])
+        if sample.shape != self.sifted_key.shape or not sample.any() \
+                or alice_bits.shape != (int(sample.sum()),):
+            raise ProtocolError("sample does not fit the sifted key")
+        errors = int(np.count_nonzero(alice_bits != self.sifted_key[sample]))
+        self.sample_size = int(sample.sum())
         self.qber = errors / self.sample_size
-        self.endpoint.send(self.peer, "qber", {"qber": self.qber})
-        self.key = self.sifted_key[~mask].copy()
-        return self.qber
+        send_msg(classical, "qber", {"qber": self.qber})
+        self.key = self.sifted_key[~sample].copy()
+        return key_block(self.local, self.peer, self.block_id, self.key, self.qber,
+                         raw_bits=len(pulses), sifted_bits=len(self.sifted_key),
+                         threshold=self.config.qber_threshold)
 
 
 def run(args: argparse.Namespace) -> int:
-    """Run Bob as his own process (e.g. his own container) over TCP."""
-    classical = net.listen(args.classical_port)
-    quantum = net.listen(args.quantum_port)
-    log("bob", f"listening: classical :{args.classical_port}, quantum :{args.quantum_port}")
+    """Bob as his own process (e.g. his own container), over TCP."""
+    me = args.id
+    rec = party.Recorder(args, role="bob")
+    auth = party.make_authenticator(args, initiator=False)
+    config = party.qkd_config(args)
+    classical_server = net.listen(args.classical_port)
+    quantum_server = net.listen(args.quantum_port)
+    rec.log(f"mode {rec.variant}; listening: classical :{args.classical_port}, "
+            f"quantum :{args.quantum_port}")
+    party.mark_ready(args)
 
-    endpoint = net.TcpEndpoint("bob", net.accept(classical))
-    log("bob", "classical channel connected")
-    bob = Bob(endpoint, SystemRandom())
+    failed = False
+    for rnd in range(args.rounds):
+        sock = net.accept(classical_server)
+        t0 = party.start_time(args)   # Alice connects only after the start, so it is known now
+        m: dict[str, object] = {"round": rnd, "t_start_ns": time.time_ns() - t0}
+        classical: Channel = TcpChannel(sock)
+        try:
+            meter = MeteredChannel(classical)
+            meter.phase = "handshake"
+            with Timer() as t:
+                session = auth.establish(me, args.peer, meter)
+            m.update(handshake_wall_ns=t.wall_ns, handshake_cpu_ns=t.cpu_ns,
+                     **party.handshake_details(auth))
+            m["ready_ns"] = time.time_ns() - t0
 
-    with net.accept(quantum) as qsock:
-        pulses = net.recv_pulses(qsock)
-    bob.measure(pulses)
-    log("bob", f"received {len(pulses)} pulses, measured in random bases")
-    log("bob", f"bases: {bits_str(bob._bases, args.show)}")
-    log("bob", f"bits : {bits_str(bob._results, args.show)}")
-
-    bob.announce_bases()
-    bob.sift()
-    bob.estimate_qber()
-    endpoint.close()
-    classical.close()
-    quantum.close()
-    return report("bob", bob, args.threshold, args.show)
+            meter.phase = "qkd"
+            msession = MeteredSession(session)
+            classical = AuthenticatedChannel(meter, msession)
+            bob = Bob(SystemRandom(), config, me, args.peer, block_id=rnd)
+            pulses = TcpPulseReceiver(quantum_server)
+            with Timer() as t:
+                block = bob.run(pulses, classical)
+            m.update(qkd_wall_ns=t.wall_ns, qkd_cpu_ns=t.cpu_ns,
+                     quantum_bytes=pulses.bytes_received)
+            m["end_ns"] = time.time_ns() - t0
+            m.update(party.session_metrics(meter, msession, block, auth, me,
+                                          key_bits=len(bob.key)))
+            m["sample_bits"] = bob.sample_size
+            rec.emit("qkd", "session", **m)
+            party.report(rec, bob, block, args.show)
+        except Exception as e:  # noqa: BLE001 - record and carry on with the next round
+            failed = True
+            rec.emit("qkd", "session_error", round=rnd, error=f"{type(e).__name__}: {e}")
+            rec.log(f"session {rnd} FAILED: {type(e).__name__}: {e}")
+        finally:
+            classical.close()
+    classical_server.close()
+    quantum_server.close()
+    rec.finish(auth, me)
+    return 1 if failed else 0
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="qkdsim.bob", description="Run Bob, the receiver.")
-    add_common_args(p)
-    p.add_argument("--classical-port", type=int, default=CLASSICAL_PORT)
-    p.add_argument("--quantum-port", type=int, default=QUANTUM_PORT)
+    party.add_common_args(p, default_id="bob", default_peer="alice")
+    p.add_argument("--classical-port", type=int, default=party.CLASSICAL_PORT)
+    p.add_argument("--quantum-port", type=int, default=party.QUANTUM_PORT)
     return run(p.parse_args(argv))
 
 

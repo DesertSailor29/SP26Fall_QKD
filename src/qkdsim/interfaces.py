@@ -19,11 +19,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
 
-from qkdsim.quantum import Pulses  # reused from the proof of concept: it is already clean
+if TYPE_CHECKING:  # only used in annotations; a runtime import would be circular
+    from qkdsim.quantum import Pulses  # reused from the proof of concept: it is already clean
 
 Bits = np.ndarray  # 1-D uint8 array of 0s and 1s, same convention as qkdsim.rng
 
@@ -173,7 +174,7 @@ class ErrorCorrector(Protocol):
 
 
 class PrivacyAmplifier(Protocol):
-    """Shrinks the corrected key so Eve's partial knowledge becomes irrelevant (Toeplitz hashing)."""
+    """Shrinks the corrected key so Eve's partial knowledge becomes irrelevant (Toeplitz)."""
 
     def run(self, role: Role, key: Bits, out_bits: int, channel: Channel) -> Bits: ...
 

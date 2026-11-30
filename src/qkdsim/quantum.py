@@ -1,4 +1,4 @@
-"""The simulated quantum channel.
+"""The simulated quantum channel, and the links that carry pulses between parties.
 
 BB84 outcomes follow simple rules, so no quantum-state simulation is needed:
 measuring in the basis the qubit was prepared in returns the prepared bit, and measuring in the
@@ -7,11 +7,16 @@ other basis returns a uniformly random bit.
 Basis encoding: 0 = rectilinear (Z, +), 1 = diagonal (X, x).
 """
 
+import json
+import queue
+import socket
 from dataclasses import dataclass
 from typing import Protocol
 
 import numpy as np
 
+from qkdsim import channel
+from qkdsim.codec import decode_bits, encode_bits
 from qkdsim.rng import RandomSource
 
 RECTILINEAR = 0
@@ -75,3 +80,75 @@ class InterceptResendEve:
         self.bases = self.rng.bits(len(pulses))
         self.results = measure(pulses, self.bases, self.rng)
         return Pulses(bits=self.results.copy(), bases=self.bases.copy())
+
+
+# --------------------------------------------------------------------------------------------
+# Getting pulses from the sender to the receiver (interfaces.PulseSender / PulseReceiver)
+# --------------------------------------------------------------------------------------------
+
+class InProcessPulseLink:
+    """Joins a PulseSender to a PulseReceiver in one process, through a QuantumLink (the model
+    of the fibre: perfect, or with Eve). receive() waits up to `timeout` seconds."""
+
+    def __init__(self, link: QuantumChannel | None = None, timeout: float = 30.0) -> None:
+        self.link = link if link is not None else PerfectChannel()
+        self._queue: queue.Queue[Pulses] = queue.Queue()
+        self._timeout = timeout
+
+    def send(self, pulses: Pulses) -> None:
+        self._queue.put(self.link.transmit(pulses))
+
+    def receive(self) -> Pulses:
+        try:
+            return self._queue.get(timeout=self._timeout)
+        except queue.Empty:
+            raise TimeoutError("no pulses arrived") from None
+
+
+def encode_pulses(pulses: Pulses) -> bytes:
+    body = {"bits": encode_bits(pulses.bits), "bases": encode_bits(pulses.bases)}
+    return json.dumps(body).encode()
+
+
+def decode_pulses(data: bytes) -> Pulses:
+    body = json.loads(data)
+    return Pulses(bits=decode_bits(body["bits"]), bases=decode_bits(body["bases"]))
+
+
+def send_pulses(sock: socket.socket, pulses: Pulses) -> None:
+    channel.send_frame(sock, encode_pulses(pulses))
+
+
+def recv_pulses(sock: socket.socket) -> Pulses:
+    return decode_pulses(channel.recv_frame(sock))
+
+
+class TcpPulseSender:
+    """Sends each batch of pulses over a fresh TCP connection to host:port (Bob, or Eve tapping
+    the link; the sender is not told which). This models a fibre, not a quantum link: the frame
+    holds the prepared bits and bases in the clear, and the receiving party may only pass them to
+    measure() (see docs/SIMPLIFICATIONS.md)."""
+
+    def __init__(self, addr: str) -> None:
+        self.addr = addr
+        self.bytes_sent = 0
+
+    def send(self, pulses: Pulses) -> None:
+        data = encode_pulses(pulses)
+        with channel.connect(self.addr) as sock:
+            channel.send_frame(sock, data)
+        self.bytes_sent += len(data)
+
+
+class TcpPulseReceiver:
+    """Accepts one connection on a listening socket per batch of pulses."""
+
+    def __init__(self, server: socket.socket) -> None:
+        self.server = server
+        self.bytes_received = 0
+
+    def receive(self) -> Pulses:
+        with channel.accept(self.server) as sock:
+            data = channel.recv_frame(sock)
+        self.bytes_received += len(data)
+        return decode_pulses(data)
