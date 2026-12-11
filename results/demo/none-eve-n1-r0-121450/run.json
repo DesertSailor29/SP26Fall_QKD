@@ -1,0 +1,27 @@
+{
+ "run_id": "none-eve-n1-r0-121450",
+ "mode": "none",
+ "variant": "none",
+ "pairs": 1,
+ "pulses": 10000,
+ "rounds": 1,
+ "krb_protect": "mic",
+ "eve": true,
+ "repeat": 0,
+ "error_rate": 0.02,
+ "loss": 0.0,
+ "ec": "cascade",
+ "pa": "toeplitz",
+ "started": 1796037290.753521,
+ "provision_s": 0.0,
+ "startup_s": 0.639,
+ "t0_ns": 1796037292456346544,
+ "wall_s": 0.332,
+ "exit_codes": {
+  "alice1": 0,
+  "bob1": 0,
+  "eve1": 0
+ },
+ "failed_parties": [],
+ "finished": 1796037292.848413
+}

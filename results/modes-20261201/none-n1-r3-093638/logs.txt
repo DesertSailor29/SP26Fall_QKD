@@ -1,0 +1,18 @@
+bob1-1    | 2026-12-01T08:36:39.051823865Z [bob1] mode none; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+alice1-1  | 2026-12-01T08:36:40.157453729Z [alice1] mode none; 2 session(s) with bob1 at bob1:5000
+alice1-1  | 2026-12-01T08:36:40.189849828Z [alice1] detected 10000 of 10000 pulses; sifted key: 4981 bits; QBER 2.2% on 1245 sample bits (abort above 11%)
+alice1-1  | 2026-12-01T08:36:40.189892372Z [alice1] error correction (cascade): 43 round trips, 710 bits leaked
+alice1-1  | 2026-12-01T08:36:40.189902997Z [alice1] privacy amplification: 3736 -> 2396 bits
+alice1-1  | 2026-12-01T08:36:40.189907372Z [alice1] final key: 2396 bits, fingerprint (sha256) 5ebd46680e438616  <- compare with the other side
+alice1-1  | 2026-12-01T08:36:40.211054557Z [alice1] detected 10000 of 10000 pulses; sifted key: 5090 bits; QBER 1.8% on 1272 sample bits (abort above 11%)
+alice1-1  | 2026-12-01T08:36:40.211065058Z [alice1] error correction (cascade): 61 round trips, 662 bits leaked
+bob1-1    | 2026-12-01T08:36:40.190218386Z [bob1] detected 10000 of 10000 pulses; sifted key: 4981 bits; QBER 2.2% on 1245 sample bits (abort above 11%)
+alice1-1  | 2026-12-01T08:36:40.211066599Z [alice1] privacy amplification: 3818 -> 2591 bits
+bob1-1    | 2026-12-01T08:36:40.190238053Z [bob1] error correction (cascade): 43 round trips, 710 bits leaked, 78 errors fixed
+alice1-1  | 2026-12-01T08:36:40.211068141Z [alice1] final key: 2591 bits, fingerprint (sha256) c0e1138d985b5030  <- compare with the other side
+bob1-1    | 2026-12-01T08:36:40.190241470Z [bob1] privacy amplification: 3736 -> 2396 bits
+bob1-1    | 2026-12-01T08:36:40.190244304Z [bob1] final key: 2396 bits, fingerprint (sha256) 5ebd46680e438616  <- compare with the other side
+bob1-1    | 2026-12-01T08:36:40.211125644Z [bob1] detected 10000 of 10000 pulses; sifted key: 5090 bits; QBER 1.8% on 1272 sample bits (abort above 11%)
+bob1-1    | 2026-12-01T08:36:40.211131519Z [bob1] error correction (cascade): 61 round trips, 662 bits leaked, 71 errors fixed
+bob1-1    | 2026-12-01T08:36:40.211135519Z [bob1] privacy amplification: 3818 -> 2591 bits
+bob1-1    | 2026-12-01T08:36:40.211158687Z [bob1] final key: 2591 bits, fingerprint (sha256) c0e1138d985b5030  <- compare with the other side

@@ -1,0 +1,33 @@
+{
+ "run_id": "kerberos-wrap-eve-n1-r0-194009",
+ "mode": "kerberos",
+ "variant": "kerberos-wrap",
+ "pairs": 1,
+ "pulses": 1000,
+ "rounds": 1,
+ "krb_protect": "wrap",
+ "eve": true,
+ "repeat": 0,
+ "started": 1795977609.8673387,
+ "provision_s": 0.682,
+ "startup_s": 0.578,
+ "t0_ns": 1795977612273847099,
+ "wall_s": 0.355,
+ "exit_codes": {
+  "alice1": 0,
+  "bob1": 0,
+  "eve1": 0
+ },
+ "failed_parties": [],
+ "kdc": {
+  "kdc_peak_rss_bytes": 5582848,
+  "kdc_rss_bytes": 5582848,
+  "kdc_cpu_ns": 0,
+  "kdc_as_req": 1,
+  "kdc_tgs_req": 1,
+  "kdc_db_bytes": 16384,
+  "kdc_principals": 7,
+  "kdc_peak_rss_before_bytes": 5513216
+ },
+ "finished": 1795977612.764944
+}

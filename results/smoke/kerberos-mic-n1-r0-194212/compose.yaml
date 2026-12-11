@@ -1,0 +1,162 @@
+{
+ "services": {
+  "bob1": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob1",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob1",
+    "--peer",
+    "alice1",
+    "--mode",
+    "kerberos",
+    "--run-id",
+    "kerberos-mic-n1-r0-194212",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/smoke/kerberos-mic-n1-r0-194212/results/bob1",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/smoke/kerberos-mic-n1-r0-194212/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/smoke/kerberos-mic-n1-r0-194212/secrets/bob1",
+     "target": "/secrets",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/krb5/krb5.conf",
+     "target": "/etc/krb5.conf",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice1": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice1",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice1",
+    "--peer",
+    "bob1",
+    "-n",
+    "10000",
+    "--bob",
+    "bob1:5000",
+    "--quantum",
+    "bob1:5001",
+    "--mode",
+    "kerberos",
+    "--run-id",
+    "kerberos-mic-n1-r0-194212",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/smoke/kerberos-mic-n1-r0-194212/results/alice1",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/smoke/kerberos-mic-n1-r0-194212/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/smoke/kerberos-mic-n1-r0-194212/secrets/alice1",
+     "target": "/secrets",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/krb5/krb5.conf",
+     "target": "/etc/krb5.conf",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "kdc": {
+   "image": "qkdsim-kdc:latest",
+   "hostname": "kdc",
+   "environment": {
+    "KRB5_REALM": "PROJECT.TEST",
+    "KDC_MASTER_PASSWORD": "<redacted>"
+   },
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/krb5/kdc/config/krb5.conf",
+     "target": "/etc/krb5.conf",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/krb5/kdc/config/kdc.conf",
+     "target": "/etc/krb5kdc/kdc.conf",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/krb5/kdc/config/kadm5.acl",
+     "target": "/etc/krb5kdc/kadm5.acl",
+     "read_only": true
+    }
+   ],
+   "networks": [
+    "qkd"
+   ]
+  }
+ },
+ "networks": {
+  "qkd": {
+   "driver": "bridge"
+  }
+ }
+}

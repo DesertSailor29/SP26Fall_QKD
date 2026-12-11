@@ -1,0 +1,6 @@
+bob1-1  | 2026-11-29T18:42:08.681417904Z [bob1] mode none; listening: classical :5000, quantum :5001
+bob1-1  | 2026-11-29T18:42:09.807638538Z [bob1] sifted key: 4981 bits; QBER 0.0% on 1245 sample bits (abort above 11%)
+bob1-1  | 2026-11-29T18:42:09.807653204Z [bob1] final key: 3736 bits, fingerprint (sha256) 8f3982dcbb106f9c  <- compare with the other side
+alice1-1  | 2026-11-29T18:42:09.797303676Z [alice1] mode none; 1 session(s) with bob1 at bob1:5000
+alice1-1  | 2026-11-29T18:42:09.807528787Z [alice1] sifted key: 4981 bits; QBER 0.0% on 1245 sample bits (abort above 11%)
+alice1-1  | 2026-11-29T18:42:09.807565704Z [alice1] final key: 3736 bits, fingerprint (sha256) 8f3982dcbb106f9c  <- compare with the other side

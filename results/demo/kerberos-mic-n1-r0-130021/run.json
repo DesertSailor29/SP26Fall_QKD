@@ -1,0 +1,36 @@
+{
+ "run_id": "kerberos-mic-n1-r0-130021",
+ "mode": "kerberos",
+ "variant": "kerberos-mic",
+ "pairs": 1,
+ "pulses": 10000,
+ "rounds": 2,
+ "krb_protect": "mic",
+ "eve": false,
+ "repeat": 0,
+ "error_rate": 0.02,
+ "loss": 0.0,
+ "ec": "cascade",
+ "pa": "toeplitz",
+ "started": 1796040021.5758865,
+ "provision_s": 0.742,
+ "startup_s": 0.49,
+ "t0_ns": 1796040023962130279,
+ "wall_s": 0.326,
+ "exit_codes": {
+  "alice1": 0,
+  "bob1": 0
+ },
+ "failed_parties": [],
+ "kdc": {
+  "kdc_peak_rss_bytes": 5599232,
+  "kdc_rss_bytes": 5599232,
+  "kdc_cpu_ns": 2305000,
+  "kdc_as_req": 1,
+  "kdc_tgs_req": 1,
+  "kdc_db_bytes": 16384,
+  "kdc_principals": 7,
+  "kdc_peak_rss_before_bytes": 5529600
+ },
+ "finished": 1796040024.425318
+}

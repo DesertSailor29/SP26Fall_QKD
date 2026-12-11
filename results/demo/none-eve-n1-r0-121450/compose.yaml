@@ -1,0 +1,173 @@
+{
+ "services": {
+  "bob1": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob1",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob1",
+    "--peer",
+    "alice1",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "none",
+    "--run-id",
+    "none-eve-n1-r0-121450",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz",
+    "--show",
+    "32"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/demo/none-eve-n1-r0-121450/results/bob1",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/demo/none-eve-n1-r0-121450/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/demo/none-eve-n1-r0-121450/secrets/bob1",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice1": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice1",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice1",
+    "--peer",
+    "bob1",
+    "-n",
+    "10000",
+    "--bob",
+    "bob1:5000",
+    "--quantum",
+    "eve1:5001",
+    "--mode",
+    "none",
+    "--run-id",
+    "none-eve-n1-r0-121450",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz",
+    "--show",
+    "32"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/demo/none-eve-n1-r0-121450/results/alice1",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/demo/none-eve-n1-r0-121450/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/demo/none-eve-n1-r0-121450/secrets/alice1",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "eve1": {
+   "image": "qkdsim-party:latest",
+   "hostname": "eve1",
+   "user": "1000:1000",
+   "command": [
+    "eve",
+    "--forward",
+    "bob1:5001",
+    "--results",
+    "/results"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/demo/none-eve-n1-r0-121450/results/eve1",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/demo/none-eve-n1-r0-121450/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/demo/none-eve-n1-r0-121450/secrets/eve1",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  }
+ },
+ "networks": {
+  "qkd": {
+   "driver": "bridge"
+  }
+ }
+}

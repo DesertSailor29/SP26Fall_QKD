@@ -1,0 +1,64 @@
+kdc-1  | 2026-11-29T18:43:36.198415684Z Starting Kerberos KDC...
+kdc-1  | 2026-11-29T18:43:36.198457435Z Initializing Kerberos database...
+kdc-1  | 2026-11-29T18:43:36.260023523Z Initializing database '/var/lib/krb5kdc/principal' for realm 'PROJECT.TEST',
+kdc-1  | 2026-11-29T18:43:36.260036148Z master key name 'K/M@PROJECT.TEST'
+kdc-1  | 2026-11-29T18:43:36.260144398Z Starting KDC daemon...
+kdc-1  | 2026-11-29T18:43:36.260248899Z Starting Kerberos administration daemon...
+kdc-1  | 2026-11-29T18:43:36.262048695Z kadmind: starting...
+kdc-1  | 2026-11-29T18:43:36.263050615Z krb5kdc: starting...
+alice5-1  | 2026-11-29T18:43:39.545119779Z [alice5] mode kerberos-wrap; 1 session(s) with bob5 at bob5:5000
+alice5-1  | 2026-11-29T18:43:39.549591292Z [alice5] got a TGT in 5.2 ms
+alice5-1  | 2026-11-29T18:43:39.567990635Z [alice5] sifted key: 4979 bits; QBER 0.0% on 1245 sample bits (abort above 11%)
+alice5-1  | 2026-11-29T18:43:39.567999468Z [alice5] final key: 3734 bits, fingerprint (sha256) 6c9a51ee186f6f89  <- compare with the other side
+bob5-1    | 2026-11-29T18:43:37.667079868Z [bob5] mode kerberos-wrap; listening: classical :5000, quantum :5001
+bob5-1    | 2026-11-29T18:43:39.560972032Z [bob5] sifted key: 4979 bits; QBER 0.0% on 1245 sample bits (abort above 11%)
+bob5-1    | 2026-11-29T18:43:39.560979865Z [bob5] final key: 3734 bits, fingerprint (sha256) 6c9a51ee186f6f89  <- compare with the other side
+alice8-1  | 2026-11-29T18:43:39.546328574Z [alice8] mode kerberos-wrap; 1 session(s) with bob8 at bob8:5000
+alice8-1  | 2026-11-29T18:43:39.557660439Z [alice8] got a TGT in 12.5 ms
+alice8-1  | 2026-11-29T18:43:39.600029974Z [alice8] sifted key: 4967 bits; QBER 0.0% on 1242 sample bits (abort above 11%)
+alice8-1  | 2026-11-29T18:43:39.600036266Z [alice8] final key: 3725 bits, fingerprint (sha256) 6312a36aacb45317  <- compare with the other side
+alice7-1  | 2026-11-29T18:43:39.545995948Z [alice7] mode kerberos-wrap; 1 session(s) with bob7 at bob7:5000
+alice7-1  | 2026-11-29T18:43:39.557295272Z [alice7] got a TGT in 8.3 ms
+alice7-1  | 2026-11-29T18:43:39.600044516Z [alice7] sifted key: 4900 bits; QBER 0.0% on 1225 sample bits (abort above 11%)
+alice7-1  | 2026-11-29T18:43:39.600048599Z [alice7] final key: 3675 bits, fingerprint (sha256) 98c67b04d287c0dc  <- compare with the other side
+alice1-1  | 2026-11-29T18:43:39.546343574Z [alice1] mode kerberos-wrap; 1 session(s) with bob1 at bob1:5000
+alice1-1  | 2026-11-29T18:43:39.547698995Z [alice1] got a TGT in 3.7 ms
+alice1-1  | 2026-11-29T18:43:39.567273008Z [alice1] sifted key: 5075 bits; QBER 0.0% on 1269 sample bits (abort above 11%)
+alice1-1  | 2026-11-29T18:43:39.567282216Z [alice1] final key: 3806 bits, fingerprint (sha256) aae5eed569fb2a96  <- compare with the other side
+bob4-1    | 2026-11-29T18:43:38.074635131Z [bob4] mode kerberos-wrap; listening: classical :5000, quantum :5001
+bob4-1    | 2026-11-29T18:43:39.600018016Z [bob4] sifted key: 4899 bits; QBER 0.0% on 1225 sample bits (abort above 11%)
+bob4-1    | 2026-11-29T18:43:39.600022391Z [bob4] final key: 3674 bits, fingerprint (sha256) 025fae740a9dbb67  <- compare with the other side
+bob1-1    | 2026-11-29T18:43:37.886151938Z [bob1] mode kerberos-wrap; listening: classical :5000, quantum :5001
+bob1-1    | 2026-11-29T18:43:39.567222174Z [bob1] sifted key: 5075 bits; QBER 0.0% on 1269 sample bits (abort above 11%)
+bob1-1    | 2026-11-29T18:43:39.567236633Z [bob1] final key: 3806 bits, fingerprint (sha256) aae5eed569fb2a96  <- compare with the other side
+alice4-1  | 2026-11-29T18:43:39.546096907Z [alice4] mode kerberos-wrap; 1 session(s) with bob4 at bob4:5000
+alice4-1  | 2026-11-29T18:43:39.555558017Z [alice4] got a TGT in 8.3 ms
+alice4-1  | 2026-11-29T18:43:39.599978516Z [alice4] sifted key: 4899 bits; QBER 0.0% on 1225 sample bits (abort above 11%)
+alice4-1  | 2026-11-29T18:43:39.599997224Z [alice4] final key: 3674 bits, fingerprint (sha256) 025fae740a9dbb67  <- compare with the other side
+bob3-1    | 2026-11-29T18:43:38.096444317Z [bob3] mode kerberos-wrap; listening: classical :5000, quantum :5001
+bob3-1    | 2026-11-29T18:43:39.577199161Z [bob3] sifted key: 4943 bits; QBER 0.0% on 1236 sample bits (abort above 11%)
+bob3-1    | 2026-11-29T18:43:39.577214661Z [bob3] final key: 3707 bits, fingerprint (sha256) b69944ced9dd3632  <- compare with the other side
+bob2-1    | 2026-11-29T18:43:38.237026168Z [bob2] mode kerberos-wrap; listening: classical :5000, quantum :5001
+bob2-1    | 2026-11-29T18:43:39.567246258Z [bob2] sifted key: 4904 bits; QBER 0.0% on 1226 sample bits (abort above 11%)
+bob2-1    | 2026-11-29T18:43:39.567251216Z [bob2] final key: 3678 bits, fingerprint (sha256) afcc6b6528ef91d0  <- compare with the other side
+bob7-1    | 2026-11-29T18:43:38.025607119Z [bob7] mode kerberos-wrap; listening: classical :5000, quantum :5001
+bob7-1    | 2026-11-29T18:43:39.600006141Z [bob7] sifted key: 4900 bits; QBER 0.0% on 1225 sample bits (abort above 11%)
+bob7-1    | 2026-11-29T18:43:39.600010558Z [bob7] final key: 3675 bits, fingerprint (sha256) 98c67b04d287c0dc  <- compare with the other side
+alice6-1  | 2026-11-29T18:43:39.544831570Z [alice6] mode kerberos-wrap; 1 session(s) with bob6 at bob6:5000
+alice6-1  | 2026-11-29T18:43:39.557278605Z [alice6] got a TGT in 8.2 ms
+alice6-1  | 2026-11-29T18:43:39.582322592Z [alice6] sifted key: 4942 bits; QBER 0.0% on 1236 sample bits (abort above 11%)
+alice6-1  | 2026-11-29T18:43:39.582333508Z [alice6] final key: 3706 bits, fingerprint (sha256) a2460cb371901b77  <- compare with the other side
+alice2-1  | 2026-11-29T18:43:39.543910109Z [alice2] mode kerberos-wrap; 1 session(s) with bob2 at bob2:5000
+alice2-1  | 2026-11-29T18:43:39.552585883Z [alice2] got a TGT in 6.2 ms
+alice2-1  | 2026-11-29T18:43:39.577224036Z [alice2] sifted key: 4904 bits; QBER 0.0% on 1226 sample bits (abort above 11%)
+alice2-1  | 2026-11-29T18:43:39.577229119Z [alice2] final key: 3678 bits, fingerprint (sha256) afcc6b6528ef91d0  <- compare with the other side
+bob6-1    | 2026-11-29T18:43:38.350007692Z [bob6] mode kerberos-wrap; listening: classical :5000, quantum :5001
+alice3-1  | 2026-11-29T18:43:39.543990318Z [alice3] mode kerberos-wrap; 1 session(s) with bob3 at bob3:5000
+alice3-1  | 2026-11-29T18:43:39.548103704Z [alice3] got a TGT in 4.4 ms
+alice3-1  | 2026-11-29T18:43:39.577335494Z [alice3] sifted key: 4943 bits; QBER 0.0% on 1236 sample bits (abort above 11%)
+bob6-1    | 2026-11-29T18:43:39.577271077Z [bob6] sifted key: 4942 bits; QBER 0.0% on 1236 sample bits (abort above 11%)
+bob6-1    | 2026-11-29T18:43:39.577277702Z [bob6] final key: 3706 bits, fingerprint (sha256) a2460cb371901b77  <- compare with the other side
+alice3-1  | 2026-11-29T18:43:39.577340953Z [alice3] final key: 3707 bits, fingerprint (sha256) b69944ced9dd3632  <- compare with the other side
+bob8-1    | 2026-11-29T18:43:37.702940593Z [bob8] mode kerberos-wrap; listening: classical :5000, quantum :5001
+bob8-1    | 2026-11-29T18:43:39.582340925Z [bob8] sifted key: 4967 bits; QBER 0.0% on 1242 sample bits (abort above 11%)
+bob8-1    | 2026-11-29T18:43:39.582346758Z [bob8] final key: 3725 bits, fingerprint (sha256) 6312a36aacb45317  <- compare with the other side

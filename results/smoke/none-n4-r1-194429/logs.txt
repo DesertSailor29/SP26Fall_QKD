@@ -1,0 +1,24 @@
+alice4-1  | 2026-11-29T18:44:31.387353665Z [alice4] mode none; 1 session(s) with bob4 at bob4:5000
+alice4-1  | 2026-11-29T18:44:31.395796855Z [alice4] sifted key: 5057 bits; QBER 0.0% on 1264 sample bits (abort above 11%)
+alice4-1  | 2026-11-29T18:44:31.396076939Z [alice4] final key: 3793 bits, fingerprint (sha256) a39d95d5df284f99  <- compare with the other side
+bob2-1    | 2026-11-29T18:44:30.244138236Z [bob2] mode none; listening: classical :5000, quantum :5001
+bob2-1    | 2026-11-29T18:44:31.395935356Z [bob2] sifted key: 5033 bits; QBER 0.0% on 1258 sample bits (abort above 11%)
+bob2-1    | 2026-11-29T18:44:31.395941939Z [bob2] final key: 3775 bits, fingerprint (sha256) ba974a6145a4aa21  <- compare with the other side
+bob3-1    | 2026-11-29T18:44:30.150959641Z [bob3] mode none; listening: classical :5000, quantum :5001
+bob3-1    | 2026-11-29T18:44:31.393942392Z [bob3] sifted key: 5029 bits; QBER 0.0% on 1257 sample bits (abort above 11%)
+bob3-1    | 2026-11-29T18:44:31.393960683Z [bob3] final key: 3772 bits, fingerprint (sha256) e034ee0e7d9e9ab9  <- compare with the other side
+alice2-1  | 2026-11-29T18:44:31.387062997Z [alice2] mode none; 1 session(s) with bob2 at bob2:5000
+alice2-1  | 2026-11-29T18:44:31.397526485Z [alice2] sifted key: 5033 bits; QBER 0.0% on 1258 sample bits (abort above 11%)
+alice2-1  | 2026-11-29T18:44:31.397540568Z [alice2] final key: 3775 bits, fingerprint (sha256) ba974a6145a4aa21  <- compare with the other side
+bob1-1    | 2026-11-29T18:44:30.117955131Z [bob1] mode none; listening: classical :5000, quantum :5001
+bob1-1    | 2026-11-29T18:44:31.395822230Z [bob1] sifted key: 5011 bits; QBER 0.0% on 1253 sample bits (abort above 11%)
+bob1-1    | 2026-11-29T18:44:31.395891105Z [bob1] final key: 3758 bits, fingerprint (sha256) 54d7ca02c8c3a22d  <- compare with the other side
+alice1-1  | 2026-11-29T18:44:31.387245456Z [alice1] mode none; 1 session(s) with bob1 at bob1:5000
+alice1-1  | 2026-11-29T18:44:31.395954731Z [alice1] sifted key: 5011 bits; QBER 0.0% on 1253 sample bits (abort above 11%)
+alice1-1  | 2026-11-29T18:44:31.395964606Z [alice1] final key: 3758 bits, fingerprint (sha256) 54d7ca02c8c3a22d  <- compare with the other side
+bob4-1    | 2026-11-29T18:44:30.043836255Z [bob4] mode none; listening: classical :5000, quantum :5001
+bob4-1    | 2026-11-29T18:44:31.395400229Z [bob4] sifted key: 5057 bits; QBER 0.0% on 1264 sample bits (abort above 11%)
+bob4-1    | 2026-11-29T18:44:31.395500396Z [bob4] final key: 3793 bits, fingerprint (sha256) a39d95d5df284f99  <- compare with the other side
+alice3-1  | 2026-11-29T18:44:31.389670671Z [alice3] mode none; 1 session(s) with bob3 at bob3:5000
+alice3-1  | 2026-11-29T18:44:31.404070420Z [alice3] sifted key: 5029 bits; QBER 0.0% on 1257 sample bits (abort above 11%)
+alice3-1  | 2026-11-29T18:44:31.404096920Z [alice3] final key: 3772 bits, fingerprint (sha256) e034ee0e7d9e9ab9  <- compare with the other side

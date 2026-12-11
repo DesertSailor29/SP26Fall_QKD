@@ -1,0 +1,20 @@
+alice2-1  | 2026-11-30T11:56:09.003431632Z [alice2] mode psk-hmac; 1 session(s) with bob2 at bob2:5000
+alice2-1  | 2026-11-30T11:56:09.059577315Z [alice2] detected 10000 of 10000 pulses; sifted key: 5003 bits; QBER 1.4% on 1251 sample bits (abort above 11%)
+alice2-1  | 2026-11-30T11:56:09.059581732Z [alice2] error correction (cascade): 58 round trips, 687 bits leaked
+alice2-1  | 2026-11-30T11:56:09.059583024Z [alice2] privacy amplification: 3752 -> 2590 bits
+alice2-1  | 2026-11-30T11:56:09.059584316Z [alice2] final key: 2590 bits, fingerprint (sha256) d2f4be70cdab8c27  <- compare with the other side
+bob1-1    | 2026-11-30T11:56:07.820428476Z [bob1] mode psk-hmac; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob1-1    | 2026-11-30T11:56:09.059559438Z [bob1] detected 10000 of 10000 pulses; sifted key: 4954 bits; QBER 1.8% on 1238 sample bits (abort above 11%)
+bob1-1    | 2026-11-30T11:56:09.059566772Z [bob1] error correction (cascade): 53 round trips, 614 bits leaked, 64 errors fixed
+bob1-1    | 2026-11-30T11:56:09.059568148Z [bob1] privacy amplification: 3716 -> 2557 bits
+bob1-1    | 2026-11-30T11:56:09.059569398Z [bob1] final key: 2557 bits, fingerprint (sha256) ca34ee33d796f653  <- compare with the other side
+bob2-1    | 2026-11-30T11:56:07.888537187Z [bob2] mode psk-hmac; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob2-1    | 2026-11-30T11:56:09.059545229Z [bob2] detected 10000 of 10000 pulses; sifted key: 5003 bits; QBER 1.4% on 1251 sample bits (abort above 11%)
+bob2-1    | 2026-11-30T11:56:09.059549812Z [bob2] error correction (cascade): 58 round trips, 687 bits leaked, 76 errors fixed
+bob2-1    | 2026-11-30T11:56:09.059551271Z [bob2] privacy amplification: 3752 -> 2590 bits
+bob2-1    | 2026-11-30T11:56:09.059552604Z [bob2] final key: 2590 bits, fingerprint (sha256) d2f4be70cdab8c27  <- compare with the other side
+alice1-1  | 2026-11-30T11:56:09.003382002Z [alice1] mode psk-hmac; 1 session(s) with bob1 at bob1:5000
+alice1-1  | 2026-11-30T11:56:09.059514225Z [alice1] detected 10000 of 10000 pulses; sifted key: 4954 bits; QBER 1.8% on 1238 sample bits (abort above 11%)
+alice1-1  | 2026-11-30T11:56:09.059534102Z [alice1] error correction (cascade): 53 round trips, 614 bits leaked
+alice1-1  | 2026-11-30T11:56:09.059536228Z [alice1] privacy amplification: 3716 -> 2557 bits
+alice1-1  | 2026-11-30T11:56:09.059538144Z [alice1] final key: 2557 bits, fingerprint (sha256) ca34ee33d796f653  <- compare with the other side

@@ -1,0 +1,22 @@
+bob1-1  | 2026-11-29T18:44:13.651351899Z [bob1] mode kerberos-mic; listening: classical :5000, quantum :5001
+bob1-1  | 2026-11-29T18:44:14.900070782Z [bob1] sifted key: 4864 bits; QBER 0.0% on 1216 sample bits (abort above 11%)
+kdc-1   | 2026-11-29T18:44:12.744351934Z Starting Kerberos KDC...
+kdc-1   | 2026-11-29T18:44:12.744466935Z Initializing Kerberos database...
+kdc-1   | 2026-11-29T18:44:12.798879587Z Initializing database '/var/lib/krb5kdc/principal' for realm 'PROJECT.TEST',
+kdc-1   | 2026-11-29T18:44:12.798890296Z master key name 'K/M@PROJECT.TEST'
+kdc-1   | 2026-11-29T18:44:12.798953004Z Starting KDC daemon...
+kdc-1   | 2026-11-29T18:44:12.799040671Z Starting Kerberos administration daemon...
+kdc-1   | 2026-11-29T18:44:12.800888135Z kadmind: starting...
+kdc-1   | 2026-11-29T18:44:12.802651931Z krb5kdc: starting...
+alice2-1  | 2026-11-29T18:44:14.885912408Z [alice2] mode kerberos-mic; 1 session(s) with bob2 at bob2:5000
+alice2-1  | 2026-11-29T18:44:14.889136834Z [alice2] got a TGT in 3.0 ms
+alice2-1  | 2026-11-29T18:44:14.896514022Z [alice2] sifted key: 4983 bits; QBER 0.0% on 1246 sample bits (abort above 11%)
+alice2-1  | 2026-11-29T18:44:14.900050865Z [alice2] final key: 3737 bits, fingerprint (sha256) d415d1852d22edb0  <- compare with the other side
+alice1-1  | 2026-11-29T18:44:14.886009492Z [alice1] mode kerberos-mic; 1 session(s) with bob1 at bob1:5000
+alice1-1  | 2026-11-29T18:44:14.889160626Z [alice1] got a TGT in 3.0 ms
+alice1-1  | 2026-11-29T18:44:14.901973787Z [alice1] sifted key: 4864 bits; QBER 0.0% on 1216 sample bits (abort above 11%)
+alice1-1  | 2026-11-29T18:44:14.901983454Z [alice1] final key: 3648 bits, fingerprint (sha256) 237cbe049655f1ac  <- compare with the other side
+bob1-1    | 2026-11-29T18:44:14.900077198Z [bob1] final key: 3648 bits, fingerprint (sha256) 237cbe049655f1ac  <- compare with the other side
+bob2-1    | 2026-11-29T18:44:13.719291006Z [bob2] mode kerberos-mic; listening: classical :5000, quantum :5001
+bob2-1    | 2026-11-29T18:44:14.896481188Z [bob2] sifted key: 4983 bits; QBER 0.0% on 1246 sample bits (abort above 11%)
+bob2-1    | 2026-11-29T18:44:14.896569188Z [bob2] final key: 3737 bits, fingerprint (sha256) d415d1852d22edb0  <- compare with the other side

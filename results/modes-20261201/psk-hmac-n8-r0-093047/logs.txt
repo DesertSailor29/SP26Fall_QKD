@@ -1,0 +1,144 @@
+alice5-1  | 2026-12-01T08:30:49.802361793Z [alice5] mode psk-hmac; 2 session(s) with bob5 at bob5:5000
+alice5-1  | 2026-12-01T08:30:49.845102066Z [alice5] detected 10000 of 10000 pulses; sifted key: 4998 bits; QBER 2.1% on 1250 sample bits (abort above 11%)
+alice5-1  | 2026-12-01T08:30:49.845446287Z [alice5] error correction (cascade): 36 round trips, 722 bits leaked
+alice5-1  | 2026-12-01T08:30:49.845453037Z [alice5] privacy amplification: 3748 -> 2412 bits
+alice5-1  | 2026-12-01T08:30:49.845454495Z [alice5] final key: 2412 bits, fingerprint (sha256) 06b8cee5e216decf  <- compare with the other side
+alice5-1  | 2026-12-01T08:30:49.866837362Z [alice5] detected 10000 of 10000 pulses; sifted key: 4989 bits; QBER 1.8% on 1247 sample bits (abort above 11%)
+alice5-1  | 2026-12-01T08:30:49.866840820Z [alice5] error correction (cascade): 36 round trips, 675 bits leaked
+alice5-1  | 2026-12-01T08:30:49.866841903Z [alice5] privacy amplification: 3742 -> 2521 bits
+alice5-1  | 2026-12-01T08:30:49.866842903Z [alice5] final key: 2521 bits, fingerprint (sha256) 5d165196efdda495  <- compare with the other side
+alice2-1  | 2026-12-01T08:30:49.802386960Z [alice2] mode psk-hmac; 2 session(s) with bob2 at bob2:5000
+alice2-1  | 2026-12-01T08:30:49.880832457Z [alice2] detected 10000 of 10000 pulses; sifted key: 5035 bits; QBER 1.6% on 1259 sample bits (abort above 11%)
+alice2-1  | 2026-12-01T08:30:49.880838708Z [alice2] error correction (cascade): 49 round trips, 653 bits leaked
+alice2-1  | 2026-12-01T08:30:49.880840041Z [alice2] privacy amplification: 3776 -> 2612 bits
+alice2-1  | 2026-12-01T08:30:49.880840999Z [alice2] final key: 2612 bits, fingerprint (sha256) 3c6069f74e5e3165  <- compare with the other side
+alice2-1  | 2026-12-01T08:30:49.930616905Z [alice2] detected 10000 of 10000 pulses; sifted key: 4953 bits; QBER 1.9% on 1238 sample bits (abort above 11%)
+alice2-1  | 2026-12-01T08:30:49.930621114Z [alice2] error correction (cascade): 44 round trips, 771 bits leaked
+alice2-1  | 2026-12-01T08:30:49.930621989Z [alice2] privacy amplification: 3715 -> 2382 bits
+alice2-1  | 2026-12-01T08:30:49.930622780Z [alice2] final key: 2382 bits, fingerprint (sha256) bda94c5d6a8fd66e  <- compare with the other side
+alice8-1  | 2026-12-01T08:30:49.802028781Z [alice8] mode psk-hmac; 2 session(s) with bob8 at bob8:5000
+alice8-1  | 2026-12-01T08:30:49.866347927Z [alice8] detected 10000 of 10000 pulses; sifted key: 4962 bits; QBER 2.2% on 1240 sample bits (abort above 11%)
+alice8-1  | 2026-12-01T08:30:49.866353011Z [alice8] error correction (cascade): 49 round trips, 708 bits leaked
+alice8-1  | 2026-12-01T08:30:49.866354177Z [alice8] privacy amplification: 3722 -> 2384 bits
+alice8-1  | 2026-12-01T08:30:49.866355177Z [alice8] final key: 2384 bits, fingerprint (sha256) 55e915045d9ab644  <- compare with the other side
+alice8-1  | 2026-12-01T08:30:49.887739877Z [alice8] detected 10000 of 10000 pulses; sifted key: 5031 bits; QBER 1.6% on 1258 sample bits (abort above 11%)
+alice8-1  | 2026-12-01T08:30:49.887774545Z [alice8] error correction (cascade): 44 round trips, 641 bits leaked
+alice8-1  | 2026-12-01T08:30:49.887793421Z [alice8] privacy amplification: 3773 -> 2621 bits
+alice8-1  | 2026-12-01T08:30:49.887869507Z [alice8] final key: 2621 bits, fingerprint (sha256) e69c1f7681102273  <- compare with the other side
+alice1-1  | 2026-12-01T08:30:49.802123784Z [alice1] mode psk-hmac; 2 session(s) with bob1 at bob1:5000
+alice1-1  | 2026-12-01T08:30:49.871939548Z [alice1] detected 10000 of 10000 pulses; sifted key: 5000 bits; QBER 2.5% on 1250 sample bits (abort above 11%)
+alice1-1  | 2026-12-01T08:30:49.871954799Z [alice1] error correction (cascade): 39 round trips, 729 bits leaked
+alice1-1  | 2026-12-01T08:30:49.871957382Z [alice1] privacy amplification: 3750 -> 2326 bits
+alice1-1  | 2026-12-01T08:30:49.871959216Z [alice1] final key: 2326 bits, fingerprint (sha256) df94471023944658  <- compare with the other side
+alice1-1  | 2026-12-01T08:30:49.914746782Z [alice1] detected 10000 of 10000 pulses; sifted key: 4977 bits; QBER 2.2% on 1244 sample bits (abort above 11%)
+alice1-1  | 2026-12-01T08:30:49.914750991Z [alice1] error correction (cascade): 30 round trips, 682 bits leaked
+alice1-1  | 2026-12-01T08:30:49.914751824Z [alice1] privacy amplification: 3733 -> 2421 bits
+alice1-1  | 2026-12-01T08:30:49.914752658Z [alice1] final key: 2421 bits, fingerprint (sha256) 6638193abad66235  <- compare with the other side
+bob3-1    | 2026-12-01T08:30:48.514820464Z [bob3] mode psk-hmac; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob3-1    | 2026-12-01T08:30:49.866824819Z [bob3] detected 10000 of 10000 pulses; sifted key: 5026 bits; QBER 1.8% on 1256 sample bits (abort above 11%)
+bob3-1    | 2026-12-01T08:30:49.866830361Z [bob3] error correction (cascade): 47 round trips, 728 bits leaked, 82 errors fixed
+bob3-1    | 2026-12-01T08:30:49.866831403Z [bob3] privacy amplification: 3770 -> 2478 bits
+bob3-1    | 2026-12-01T08:30:49.866832445Z [bob3] final key: 2478 bits, fingerprint (sha256) 22d6a14f2aedbd6c  <- compare with the other side
+bob3-1    | 2026-12-01T08:30:49.899287341Z [bob3] detected 10000 of 10000 pulses; sifted key: 5053 bits; QBER 1.8% on 1263 sample bits (abort above 11%)
+bob3-1    | 2026-12-01T08:30:49.899295883Z [bob3] error correction (cascade): 50 round trips, 686 bits leaked, 73 errors fixed
+bob3-1    | 2026-12-01T08:30:49.899297008Z [bob3] privacy amplification: 3790 -> 2540 bits
+bob3-1    | 2026-12-01T08:30:49.899298092Z [bob3] final key: 2540 bits, fingerprint (sha256) 74cf2d6a2a965d57  <- compare with the other side
+bob8-1    | 2026-12-01T08:30:48.666841490Z [bob8] mode psk-hmac; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob8-1    | 2026-12-01T08:30:49.866255882Z [bob8] detected 10000 of 10000 pulses; sifted key: 4962 bits; QBER 2.2% on 1240 sample bits (abort above 11%)
+bob8-1    | 2026-12-01T08:30:49.866267799Z [bob8] error correction (cascade): 49 round trips, 708 bits leaked, 77 errors fixed
+bob8-1    | 2026-12-01T08:30:49.866269507Z [bob8] privacy amplification: 3722 -> 2384 bits
+bob8-1    | 2026-12-01T08:30:49.866270758Z [bob8] final key: 2384 bits, fingerprint (sha256) 55e915045d9ab644  <- compare with the other side
+bob8-1    | 2026-12-01T08:30:49.887926550Z [bob8] detected 10000 of 10000 pulses; sifted key: 5031 bits; QBER 1.6% on 1258 sample bits (abort above 11%)
+bob8-1    | 2026-12-01T08:30:49.888012595Z [bob8] error correction (cascade): 44 round trips, 641 bits leaked, 69 errors fixed
+bob8-1    | 2026-12-01T08:30:49.888033263Z [bob8] privacy amplification: 3773 -> 2621 bits
+bob8-1    | 2026-12-01T08:30:49.888054388Z [bob8] final key: 2621 bits, fingerprint (sha256) e69c1f7681102273  <- compare with the other side
+alice6-1  | 2026-12-01T08:30:49.802100825Z [alice6] mode psk-hmac; 2 session(s) with bob6 at bob6:5000
+alice6-1  | 2026-12-01T08:30:49.881825369Z [alice6] detected 10000 of 10000 pulses; sifted key: 4910 bits; QBER 1.7% on 1228 sample bits (abort above 11%)
+alice6-1  | 2026-12-01T08:30:49.881829410Z [alice6] error correction (cascade): 37 round trips, 649 bits leaked
+alice6-1  | 2026-12-01T08:30:49.881830494Z [alice6] privacy amplification: 3682 -> 2506 bits
+alice6-1  | 2026-12-01T08:30:49.881831452Z [alice6] final key: 2506 bits, fingerprint (sha256) b05e4b628960736e  <- compare with the other side
+alice6-1  | 2026-12-01T08:30:49.906553607Z [alice6] detected 10000 of 10000 pulses; sifted key: 5011 bits; QBER 3.3% on 1253 sample bits (abort above 11%)
+alice6-1  | 2026-12-01T08:30:49.906560399Z [alice6] error correction (cascade): 38 round trips, 824 bits leaked
+alice6-1  | 2026-12-01T08:30:49.906561441Z [alice6] privacy amplification: 3758 -> 2086 bits
+alice6-1  | 2026-12-01T08:30:49.906562441Z [alice6] final key: 2086 bits, fingerprint (sha256) f2e94736a36f48b4  <- compare with the other side
+alice7-1  | 2026-12-01T08:30:49.802084991Z [alice7] mode psk-hmac; 2 session(s) with bob7 at bob7:5000
+alice7-1  | 2026-12-01T08:30:49.885968020Z [alice7] detected 10000 of 10000 pulses; sifted key: 4995 bits; QBER 1.5% on 1249 sample bits (abort above 11%)
+alice7-1  | 2026-12-01T08:30:49.885971354Z [alice7] error correction (cascade): 54 round trips, 736 bits leaked
+alice7-1  | 2026-12-01T08:30:49.885972187Z [alice7] privacy amplification: 3746 -> 2517 bits
+alice7-1  | 2026-12-01T08:30:49.885972979Z [alice7] final key: 2517 bits, fingerprint (sha256) 7ed63f80a83fab28  <- compare with the other side
+alice7-1  | 2026-12-01T08:30:49.904019556Z [alice7] detected 10000 of 10000 pulses; sifted key: 5036 bits; QBER 2.1% on 1259 sample bits (abort above 11%)
+alice7-1  | 2026-12-01T08:30:49.904097309Z [alice7] error correction (cascade): 37 round trips, 698 bits leaked
+alice7-1  | 2026-12-01T08:30:49.904388820Z [alice7] privacy amplification: 3777 -> 2464 bits
+alice7-1  | 2026-12-01T08:30:49.904392528Z [alice7] final key: 2464 bits, fingerprint (sha256) 14f411a3d3bd3076  <- compare with the other side
+bob2-1    | 2026-12-01T08:30:48.216595474Z [bob2] mode psk-hmac; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob2-1    | 2026-12-01T08:30:49.874543227Z [bob2] detected 10000 of 10000 pulses; sifted key: 5035 bits; QBER 1.6% on 1259 sample bits (abort above 11%)
+bob2-1    | 2026-12-01T08:30:49.874554769Z [bob2] error correction (cascade): 49 round trips, 653 bits leaked, 71 errors fixed
+bob2-1    | 2026-12-01T08:30:49.874556228Z [bob2] privacy amplification: 3776 -> 2612 bits
+bob2-1    | 2026-12-01T08:30:49.874557519Z [bob2] final key: 2612 bits, fingerprint (sha256) 3c6069f74e5e3165  <- compare with the other side
+bob2-1    | 2026-12-01T08:30:49.930592987Z [bob2] detected 10000 of 10000 pulses; sifted key: 4953 bits; QBER 1.9% on 1238 sample bits (abort above 11%)
+bob2-1    | 2026-12-01T08:30:49.930607405Z [bob2] error correction (cascade): 44 round trips, 771 bits leaked, 88 errors fixed
+bob2-1    | 2026-12-01T08:30:49.930608905Z [bob2] privacy amplification: 3715 -> 2382 bits
+bob2-1    | 2026-12-01T08:30:49.930610238Z [bob2] final key: 2382 bits, fingerprint (sha256) bda94c5d6a8fd66e  <- compare with the other side
+alice3-1  | 2026-12-01T08:30:49.802454296Z [alice3] mode psk-hmac; 2 session(s) with bob3 at bob3:5000
+alice3-1  | 2026-12-01T08:30:49.865155217Z [alice3] detected 10000 of 10000 pulses; sifted key: 5026 bits; QBER 1.8% on 1256 sample bits (abort above 11%)
+alice3-1  | 2026-12-01T08:30:49.865166050Z [alice3] error correction (cascade): 47 round trips, 728 bits leaked
+alice3-1  | 2026-12-01T08:30:49.865167550Z [alice3] privacy amplification: 3770 -> 2478 bits
+alice3-1  | 2026-12-01T08:30:49.865168926Z [alice3] final key: 2478 bits, fingerprint (sha256) 22d6a14f2aedbd6c  <- compare with the other side
+alice3-1  | 2026-12-01T08:30:49.898949496Z [alice3] detected 10000 of 10000 pulses; sifted key: 5053 bits; QBER 1.8% on 1263 sample bits (abort above 11%)
+alice3-1  | 2026-12-01T08:30:49.898966080Z [alice3] error correction (cascade): 50 round trips, 686 bits leaked
+bob7-1    | 2026-12-01T08:30:48.081535741Z [bob7] mode psk-hmac; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+alice3-1  | 2026-12-01T08:30:49.898967288Z [alice3] privacy amplification: 3790 -> 2540 bits
+alice3-1  | 2026-12-01T08:30:49.898968538Z [alice3] final key: 2540 bits, fingerprint (sha256) 74cf2d6a2a965d57  <- compare with the other side
+bob7-1    | 2026-12-01T08:30:49.878584125Z [bob7] detected 10000 of 10000 pulses; sifted key: 4995 bits; QBER 1.5% on 1249 sample bits (abort above 11%)
+bob7-1    | 2026-12-01T08:30:49.878596542Z [bob7] error correction (cascade): 54 round trips, 736 bits leaked, 85 errors fixed
+bob7-1    | 2026-12-01T08:30:49.878597834Z [bob7] privacy amplification: 3746 -> 2517 bits
+bob7-1    | 2026-12-01T08:30:49.878599084Z [bob7] final key: 2517 bits, fingerprint (sha256) 7ed63f80a83fab28  <- compare with the other side
+bob7-1    | 2026-12-01T08:30:49.914725532Z [bob7] detected 10000 of 10000 pulses; sifted key: 5036 bits; QBER 2.1% on 1259 sample bits (abort above 11%)
+bob7-1    | 2026-12-01T08:30:49.914739365Z [bob7] error correction (cascade): 37 round trips, 698 bits leaked, 75 errors fixed
+bob7-1    | 2026-12-01T08:30:49.914740365Z [bob7] privacy amplification: 3777 -> 2464 bits
+bob7-1    | 2026-12-01T08:30:49.914741407Z [bob7] final key: 2464 bits, fingerprint (sha256) 14f411a3d3bd3076  <- compare with the other side
+bob4-1    | 2026-12-01T08:30:48.406881757Z [bob4] mode psk-hmac; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob4-1    | 2026-12-01T08:30:49.855286980Z [bob4] detected 10000 of 10000 pulses; sifted key: 4998 bits; QBER 2.9% on 1250 sample bits (abort above 11%)
+bob4-1    | 2026-12-01T08:30:49.855296564Z [bob4] error correction (cascade): 29 round trips, 737 bits leaked, 74 errors fixed
+bob4-1    | 2026-12-01T08:30:49.855298147Z [bob4] privacy amplification: 3748 -> 2238 bits
+bob4-1    | 2026-12-01T08:30:49.855424027Z [bob4] final key: 2238 bits, fingerprint (sha256) 9587b15fe485fbf1  <- compare with the other side
+bob4-1    | 2026-12-01T08:30:49.891573976Z [bob4] detected 10000 of 10000 pulses; sifted key: 4924 bits; QBER 2.8% on 1231 sample bits (abort above 11%)
+bob4-1    | 2026-12-01T08:30:49.891583059Z [bob4] error correction (cascade): 29 round trips, 722 bits leaked, 74 errors fixed
+bob4-1    | 2026-12-01T08:30:49.891584143Z [bob4] privacy amplification: 3693 -> 2215 bits
+bob4-1    | 2026-12-01T08:30:49.891585226Z [bob4] final key: 2215 bits, fingerprint (sha256) d813ceedfd43b0f9  <- compare with the other side
+bob5-1    | 2026-12-01T08:30:48.559404261Z [bob5] mode psk-hmac; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob5-1    | 2026-12-01T08:30:49.845039564Z [bob5] detected 10000 of 10000 pulses; sifted key: 4998 bits; QBER 2.1% on 1250 sample bits (abort above 11%)
+bob5-1    | 2026-12-01T08:30:49.845058398Z [bob5] error correction (cascade): 36 round trips, 722 bits leaked, 80 errors fixed
+bob5-1    | 2026-12-01T08:30:49.845060564Z [bob5] privacy amplification: 3748 -> 2412 bits
+bob5-1    | 2026-12-01T08:30:49.845065648Z [bob5] final key: 2412 bits, fingerprint (sha256) 06b8cee5e216decf  <- compare with the other side
+bob5-1    | 2026-12-01T08:30:49.866769651Z [bob5] detected 10000 of 10000 pulses; sifted key: 4989 bits; QBER 1.8% on 1247 sample bits (abort above 11%)
+bob5-1    | 2026-12-01T08:30:49.866774943Z [bob5] error correction (cascade): 36 round trips, 675 bits leaked, 74 errors fixed
+bob5-1    | 2026-12-01T08:30:49.866776151Z [bob5] privacy amplification: 3742 -> 2521 bits
+bob5-1    | 2026-12-01T08:30:49.866777151Z [bob5] final key: 2521 bits, fingerprint (sha256) 5d165196efdda495  <- compare with the other side
+alice4-1  | 2026-12-01T08:30:49.802472630Z [alice4] mode psk-hmac; 2 session(s) with bob4 at bob4:5000
+alice4-1  | 2026-12-01T08:30:49.854936259Z [alice4] detected 10000 of 10000 pulses; sifted key: 4998 bits; QBER 2.9% on 1250 sample bits (abort above 11%)
+alice4-1  | 2026-12-01T08:30:49.855000803Z [alice4] error correction (cascade): 29 round trips, 737 bits leaked
+bob1-1    | 2026-12-01T08:30:48.447907246Z [bob1] mode psk-hmac; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob1-1    | 2026-12-01T08:30:49.871995050Z [bob1] detected 10000 of 10000 pulses; sifted key: 5000 bits; QBER 2.5% on 1250 sample bits (abort above 11%)
+bob1-1    | 2026-12-01T08:30:49.872029885Z [bob1] error correction (cascade): 39 round trips, 729 bits leaked, 79 errors fixed
+bob1-1    | 2026-12-01T08:30:49.872117763Z [bob1] privacy amplification: 3750 -> 2326 bits
+bob1-1    | 2026-12-01T08:30:49.872120555Z [bob1] final key: 2326 bits, fingerprint (sha256) df94471023944658  <- compare with the other side
+bob1-1    | 2026-12-01T08:30:49.914769950Z [bob1] detected 10000 of 10000 pulses; sifted key: 4977 bits; QBER 2.2% on 1244 sample bits (abort above 11%)
+bob1-1    | 2026-12-01T08:30:49.914774533Z [bob1] error correction (cascade): 30 round trips, 682 bits leaked, 72 errors fixed
+bob6-1    | 2026-12-01T08:30:48.561373588Z [bob6] mode psk-hmac; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob1-1    | 2026-12-01T08:30:49.914775575Z [bob1] privacy amplification: 3733 -> 2421 bits
+bob1-1    | 2026-12-01T08:30:49.914776367Z [bob1] final key: 2421 bits, fingerprint (sha256) 6638193abad66235  <- compare with the other side
+alice4-1  | 2026-12-01T08:30:49.855120641Z [alice4] privacy amplification: 3748 -> 2238 bits
+alice4-1  | 2026-12-01T08:30:49.855301856Z [alice4] final key: 2238 bits, fingerprint (sha256) 9587b15fe485fbf1  <- compare with the other side
+alice4-1  | 2026-12-01T08:30:49.881747449Z [alice4] detected 10000 of 10000 pulses; sifted key: 4924 bits; QBER 2.8% on 1231 sample bits (abort above 11%)
+alice4-1  | 2026-12-01T08:30:49.881753241Z [alice4] error correction (cascade): 29 round trips, 722 bits leaked
+alice4-1  | 2026-12-01T08:30:49.881754158Z [alice4] privacy amplification: 3693 -> 2215 bits
+alice4-1  | 2026-12-01T08:30:49.881754991Z [alice4] final key: 2215 bits, fingerprint (sha256) d813ceedfd43b0f9  <- compare with the other side
+bob6-1    | 2026-12-01T08:30:49.885935477Z [bob6] detected 10000 of 10000 pulses; sifted key: 4910 bits; QBER 1.7% on 1228 sample bits (abort above 11%)
+bob6-1    | 2026-12-01T08:30:49.885948561Z [bob6] error correction (cascade): 37 round trips, 649 bits leaked, 70 errors fixed
+bob6-1    | 2026-12-01T08:30:49.885949770Z [bob6] privacy amplification: 3682 -> 2506 bits
+bob6-1    | 2026-12-01T08:30:49.885950895Z [bob6] final key: 2506 bits, fingerprint (sha256) b05e4b628960736e  <- compare with the other side
+bob6-1    | 2026-12-01T08:30:49.909745974Z [bob6] detected 10000 of 10000 pulses; sifted key: 5011 bits; QBER 3.3% on 1253 sample bits (abort above 11%)
+bob6-1    | 2026-12-01T08:30:49.909755225Z [bob6] error correction (cascade): 38 round trips, 824 bits leaked, 87 errors fixed
+bob6-1    | 2026-12-01T08:30:49.909756308Z [bob6] privacy amplification: 3758 -> 2086 bits
+bob6-1    | 2026-12-01T08:30:49.909757641Z [bob6] final key: 2086 bits, fingerprint (sha256) f2e94736a36f48b4  <- compare with the other side

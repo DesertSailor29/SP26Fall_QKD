@@ -1,0 +1,28 @@
+{
+ "run_id": "none-n2-r4-093922",
+ "mode": "none",
+ "variant": "none",
+ "pairs": 2,
+ "pulses": 10000,
+ "rounds": 2,
+ "krb_protect": "mic",
+ "eve": false,
+ "repeat": 4,
+ "error_rate": 0.02,
+ "loss": 0.0,
+ "ec": "cascade",
+ "pa": "toeplitz",
+ "started": 1796114362.177753,
+ "provision_s": 0.0,
+ "startup_s": 0.648,
+ "t0_ns": 1796114363882100751,
+ "wall_s": 0.439,
+ "exit_codes": {
+  "alice1": 0,
+  "alice2": 0,
+  "bob1": 0,
+  "bob2": 0
+ },
+ "failed_parties": [],
+ "finished": 1796114364.3790288
+}

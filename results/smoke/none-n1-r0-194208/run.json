@@ -1,0 +1,22 @@
+{
+ "run_id": "none-n1-r0-194208",
+ "mode": "none",
+ "variant": "none",
+ "pairs": 1,
+ "pulses": 10000,
+ "rounds": 1,
+ "krb_protect": "mic",
+ "eve": false,
+ "repeat": 0,
+ "started": 1795977728.1396844,
+ "provision_s": 0.0,
+ "startup_s": 0.575,
+ "t0_ns": 1795977729796749513,
+ "wall_s": 0.317,
+ "exit_codes": {
+  "alice1": 0,
+  "bob1": 0
+ },
+ "failed_parties": [],
+ "finished": 1795977730.1694663
+}

@@ -1,0 +1,28 @@
+{
+ "run_id": "psk-hmac-n4-r0-194254",
+ "mode": "psk",
+ "variant": "psk-hmac",
+ "pairs": 4,
+ "pulses": 10000,
+ "rounds": 1,
+ "krb_protect": "mic",
+ "eve": false,
+ "repeat": 0,
+ "started": 1795977774.7574725,
+ "provision_s": 0.0,
+ "startup_s": 0.9,
+ "t0_ns": 1795977776721711731,
+ "wall_s": 0.79,
+ "exit_codes": {
+  "alice1": 0,
+  "alice2": 0,
+  "alice3": 0,
+  "alice4": 0,
+  "bob1": 0,
+  "bob2": 0,
+  "bob3": 0,
+  "bob4": 0
+ },
+ "failed_parties": [],
+ "finished": 1795977777.5724826
+}

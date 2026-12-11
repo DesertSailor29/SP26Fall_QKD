@@ -1,0 +1,38 @@
+{
+ "run_id": "kerberos-wrap-n4-r1-194444",
+ "mode": "kerberos",
+ "variant": "kerberos-wrap",
+ "pairs": 4,
+ "pulses": 10000,
+ "rounds": 1,
+ "krb_protect": "wrap",
+ "eve": false,
+ "repeat": 1,
+ "started": 1795977884.677448,
+ "provision_s": 0.9,
+ "startup_s": 0.811,
+ "t0_ns": 1795977887530705080,
+ "wall_s": 0.736,
+ "exit_codes": {
+  "alice1": 0,
+  "alice2": 0,
+  "alice3": 0,
+  "alice4": 0,
+  "bob1": 0,
+  "bob2": 0,
+  "bob3": 0,
+  "bob4": 0
+ },
+ "failed_parties": [],
+ "kdc": {
+  "kdc_peak_rss_bytes": 5623808,
+  "kdc_rss_bytes": 5623808,
+  "kdc_cpu_ns": 3055831,
+  "kdc_as_req": 4,
+  "kdc_tgs_req": 4,
+  "kdc_db_bytes": 16384,
+  "kdc_principals": 13,
+  "kdc_peak_rss_before_bytes": 5529600
+ },
+ "finished": 1795977888.409703
+}

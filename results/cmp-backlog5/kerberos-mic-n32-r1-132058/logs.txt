@@ -1,0 +1,360 @@
+bob31-1  | 2026-11-30T12:21:04.505924919Z [bob31] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob31-1  | 2026-11-30T12:21:07.910487826Z [bob31] detected 10000 of 10000 pulses; sifted key: 4958 bits; QBER 2.7% on 1240 sample bits (abort above 11%)
+bob31-1  | 2026-11-30T12:21:07.910505618Z [bob31] error correction (cascade): 22 round trips, 743 bits leaked, 82 errors fixed
+bob31-1  | 2026-11-30T12:21:07.910508951Z [bob31] privacy amplification: 3718 -> 2250 bits
+bob31-1  | 2026-11-30T12:21:07.910510118Z [bob31] final key: 2250 bits, fingerprint (sha256) 9ceee4c39a0d84b1  <- compare with the other side
+alice7-1  | 2026-11-30T12:21:07.801194669Z [alice7] mode kerberos-mic; 1 session(s) with bob7 at bob7:5000
+alice7-1  | 2026-11-30T12:21:08.814357071Z [alice7] got a TGT in 1032.3 ms
+alice7-1  | 2026-11-30T12:21:08.973459571Z [alice7] detected 10000 of 10000 pulses; sifted key: 5001 bits; QBER 2.2% on 1250 sample bits (abort above 11%)
+alice7-1  | 2026-11-30T12:21:08.973485613Z [alice7] error correction (cascade): 46 round trips, 685 bits leaked
+alice7-1  | 2026-11-30T12:21:08.973488363Z [alice7] privacy amplification: 3751 -> 2435 bits
+alice7-1  | 2026-11-30T12:21:08.973489696Z [alice7] final key: 2435 bits, fingerprint (sha256) 6cef991131cb60d7  <- compare with the other side
+alice29-1  | 2026-11-30T12:21:07.801426627Z [alice29] mode kerberos-mic; 1 session(s) with bob29 at bob29:5000
+alice29-1  | 2026-11-30T12:21:07.825436320Z [alice29] got a TGT in 23.4 ms
+alice29-1  | 2026-11-30T12:21:08.854534685Z [alice29] detected 10000 of 10000 pulses; sifted key: 4950 bits; QBER 2.2% on 1238 sample bits (abort above 11%)
+alice29-1  | 2026-11-30T12:21:08.854547559Z [alice29] error correction (cascade): 51 round trips, 738 bits leaked
+alice29-1  | 2026-11-30T12:21:08.854549934Z [alice29] privacy amplification: 3712 -> 2345 bits
+alice29-1  | 2026-11-30T12:21:08.854551226Z [alice29] final key: 2345 bits, fingerprint (sha256) e508f1a559407702  <- compare with the other side
+alice24-1  | 2026-11-30T12:21:07.799838298Z [alice24] mode kerberos-mic; 1 session(s) with bob24 at bob24:5000
+alice24-1  | 2026-11-30T12:21:07.825646070Z [alice24] got a TGT in 27.2 ms
+alice24-1  | 2026-11-30T12:21:07.964453364Z [alice24] detected 10000 of 10000 pulses; sifted key: 5053 bits; QBER 1.7% on 1263 sample bits (abort above 11%)
+alice24-1  | 2026-11-30T12:21:07.964475948Z [alice24] error correction (cascade): 54 round trips, 697 bits leaked
+alice24-1  | 2026-11-30T12:21:07.964479239Z [alice24] privacy amplification: 3790 -> 2546 bits
+alice24-1  | 2026-11-30T12:21:07.964480781Z [alice24] final key: 2546 bits, fingerprint (sha256) bb96219d6837af9d  <- compare with the other side
+bob10-1    | 2026-11-30T12:21:05.595463049Z [bob10] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob10-1    | 2026-11-30T12:21:07.939696423Z [bob10] detected 10000 of 10000 pulses; sifted key: 5067 bits; QBER 1.7% on 1267 sample bits (abort above 11%)
+bob10-1    | 2026-11-30T12:21:07.939713381Z [bob10] error correction (cascade): 53 round trips, 645 bits leaked, 68 errors fixed
+bob10-1    | 2026-11-30T12:21:07.939714756Z [bob10] privacy amplification: 3800 -> 2608 bits
+bob10-1    | 2026-11-30T12:21:07.939715715Z [bob10] final key: 2608 bits, fingerprint (sha256) 4d936d6ddf7d60ca  <- compare with the other side
+bob14-1    | 2026-11-30T12:21:05.060799016Z [bob14] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob14-1    | 2026-11-30T12:21:09.114326451Z [bob14] detected 10000 of 10000 pulses; sifted key: 4966 bits; QBER 2.2% on 1242 sample bits (abort above 11%)
+bob14-1    | 2026-11-30T12:21:09.114336492Z [bob14] error correction (cascade): 29 round trips, 683 bits leaked, 73 errors fixed
+bob14-1    | 2026-11-30T12:21:09.114338784Z [bob14] privacy amplification: 3724 -> 2411 bits
+bob14-1    | 2026-11-30T12:21:09.114339992Z [bob14] final key: 2411 bits, fingerprint (sha256) 2ce053ee04fb0f9b  <- compare with the other side
+alice11-1  | 2026-11-30T12:21:07.800254672Z [alice11] mode kerberos-mic; 1 session(s) with bob11 at bob11:5000
+alice11-1  | 2026-11-30T12:21:07.810778855Z [alice11] got a TGT in 9.9 ms
+alice11-1  | 2026-11-30T12:21:07.891465080Z [alice11] detected 10000 of 10000 pulses; sifted key: 4987 bits; QBER 1.8% on 1247 sample bits (abort above 11%)
+alice11-1  | 2026-11-30T12:21:07.891475705Z [alice11] error correction (cascade): 56 round trips, 727 bits leaked
+alice11-1  | 2026-11-30T12:21:07.891476830Z [alice11] privacy amplification: 3740 -> 2467 bits
+alice11-1  | 2026-11-30T12:21:07.891477913Z [alice11] final key: 2467 bits, fingerprint (sha256) 2633e45720d43484  <- compare with the other side
+alice14-1  | 2026-11-30T12:21:07.799925381Z [alice14] mode kerberos-mic; 1 session(s) with bob14 at bob14:5000
+alice14-1  | 2026-11-30T12:21:08.815162444Z [alice14] got a TGT in 1013.0 ms
+alice14-1  | 2026-11-30T12:21:09.107562758Z [alice14] detected 10000 of 10000 pulses; sifted key: 4966 bits; QBER 2.2% on 1242 sample bits (abort above 11%)
+alice14-1  | 2026-11-30T12:21:09.107585466Z [alice14] error correction (cascade): 29 round trips, 683 bits leaked
+alice14-1  | 2026-11-30T12:21:09.107587050Z [alice14] privacy amplification: 3724 -> 2411 bits
+alice14-1  | 2026-11-30T12:21:09.107588341Z [alice14] final key: 2411 bits, fingerprint (sha256) 2ce053ee04fb0f9b  <- compare with the other side
+bob13-1    | 2026-11-30T12:21:03.999201539Z [bob13] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob13-1    | 2026-11-30T12:21:09.245878894Z [bob13] detected 10000 of 10000 pulses; sifted key: 5012 bits; QBER 2.1% on 1253 sample bits (abort above 11%)
+bob13-1    | 2026-11-30T12:21:09.245908269Z [bob13] error correction (cascade): 30 round trips, 700 bits leaked, 76 errors fixed
+bob13-1    | 2026-11-30T12:21:09.245910186Z [bob13] privacy amplification: 3759 -> 2445 bits
+bob13-1    | 2026-11-30T12:21:09.245911686Z [bob13] final key: 2445 bits, fingerprint (sha256) 4b7c13465530af05  <- compare with the other side
+alice16-1  | 2026-11-30T12:21:07.800261755Z [alice16] mode kerberos-mic; 1 session(s) with bob16 at bob16:5000
+alice16-1  | 2026-11-30T12:21:08.814862528Z [alice16] got a TGT in 1014.9 ms
+alice16-1  | 2026-11-30T12:21:09.451897706Z [alice16] detected 10000 of 10000 pulses; sifted key: 5002 bits; QBER 3.0% on 1250 sample bits (abort above 11%)
+alice16-1  | 2026-11-30T12:21:09.451912915Z [alice16] error correction (cascade): 28 round trips, 702 bits leaked
+alice16-1  | 2026-11-30T12:21:09.451915206Z [alice16] privacy amplification: 3752 -> 2261 bits
+alice16-1  | 2026-11-30T12:21:09.451916748Z [alice16] final key: 2261 bits, fingerprint (sha256) f0285891d2ea03ad  <- compare with the other side
+bob23-1    | 2026-11-30T12:21:06.247893427Z [bob23] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob23-1    | 2026-11-30T12:21:08.846117163Z [bob23] detected 10000 of 10000 pulses; sifted key: 4996 bits; QBER 1.6% on 1249 sample bits (abort above 11%)
+bob23-1    | 2026-11-30T12:21:08.846133746Z [bob23] error correction (cascade): 43 round trips, 683 bits leaked, 77 errors fixed
+bob23-1    | 2026-11-30T12:21:08.846135454Z [bob23] privacy amplification: 3747 -> 2553 bits
+bob23-1    | 2026-11-30T12:21:08.846136871Z [bob23] final key: 2553 bits, fingerprint (sha256) 3455f930b0c6dbda  <- compare with the other side
+bob20-1    | 2026-11-30T12:21:04.249604882Z [bob20] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob20-1    | 2026-11-30T12:21:07.901783097Z [bob20] detected 10000 of 10000 pulses; sifted key: 4983 bits; QBER 2.2% on 1246 sample bits (abort above 11%)
+bob20-1    | 2026-11-30T12:21:07.901791847Z [bob20] error correction (cascade): 38 round trips, 741 bits leaked, 82 errors fixed
+bob20-1    | 2026-11-30T12:21:07.901794972Z [bob20] privacy amplification: 3737 -> 2366 bits
+bob20-1    | 2026-11-30T12:21:07.901797305Z [bob20] final key: 2366 bits, fingerprint (sha256) cdc7dfd83f1c6a31  <- compare with the other side
+bob27-1    | 2026-11-30T12:21:05.727758936Z [bob27] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob27-1    | 2026-11-30T12:21:07.908706539Z [bob27] detected 10000 of 10000 pulses; sifted key: 5046 bits; QBER 2.1% on 1262 sample bits (abort above 11%)
+bob27-1    | 2026-11-30T12:21:07.908714164Z [bob27] error correction (cascade): 37 round trips, 735 bits leaked, 81 errors fixed
+bob27-1    | 2026-11-30T12:21:07.908715330Z [bob27] privacy amplification: 3784 -> 2434 bits
+bob27-1    | 2026-11-30T12:21:07.908716289Z [bob27] final key: 2434 bits, fingerprint (sha256) 7833a5778897b611  <- compare with the other side
+bob8-1     | 2026-11-30T12:21:03.134838352Z [bob8] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob8-1     | 2026-11-30T12:21:07.904958256Z [bob8] detected 10000 of 10000 pulses; sifted key: 5005 bits; QBER 2.2% on 1251 sample bits (abort above 11%)
+bob8-1     | 2026-11-30T12:21:07.904969881Z [bob8] error correction (cascade): 35 round trips, 714 bits leaked, 79 errors fixed
+bob8-1     | 2026-11-30T12:21:07.904972131Z [bob8] privacy amplification: 3754 -> 2409 bits
+bob8-1     | 2026-11-30T12:21:07.904973381Z [bob8] final key: 2409 bits, fingerprint (sha256) 9d1c23bda81317fb  <- compare with the other side
+alice5-1   | 2026-11-30T12:21:07.800554213Z [alice5] mode kerberos-mic; 1 session(s) with bob5 at bob5:5000
+alice5-1   | 2026-11-30T12:21:08.814738820Z [alice5] got a TGT in 1026.5 ms
+alice5-1   | 2026-11-30T12:21:09.181443128Z [alice5] detected 10000 of 10000 pulses; sifted key: 5027 bits; QBER 2.0% on 1257 sample bits (abort above 11%)
+alice5-1   | 2026-11-30T12:21:09.181451920Z [alice5] error correction (cascade): 57 round trips, 776 bits leaked
+alice5-1   | 2026-11-30T12:21:09.181453253Z [alice5] privacy amplification: 3770 -> 2396 bits
+alice5-1   | 2026-11-30T12:21:09.181454378Z [alice5] final key: 2396 bits, fingerprint (sha256) 7c13956cb0aa8304  <- compare with the other side
+alice2-1   | 2026-11-30T12:21:07.799836673Z [alice2] mode kerberos-mic; 1 session(s) with bob2 at bob2:5000
+alice2-1   | 2026-11-30T12:21:07.810790313Z [alice2] got a TGT in 18.2 ms
+alice2-1   | 2026-11-30T12:21:07.927711868Z [alice2] detected 10000 of 10000 pulses; sifted key: 4950 bits; QBER 1.8% on 1238 sample bits (abort above 11%)
+alice2-1   | 2026-11-30T12:21:07.927726827Z [alice2] error correction (cascade): 50 round trips, 736 bits leaked
+alice2-1   | 2026-11-30T12:21:07.927728327Z [alice2] privacy amplification: 3712 -> 2431 bits
+alice2-1   | 2026-11-30T12:21:07.927729743Z [alice2] final key: 2431 bits, fingerprint (sha256) 0603f823878910f9  <- compare with the other side
+bob1-1     | 2026-11-30T12:21:03.453573269Z [bob1] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob1-1     | 2026-11-30T12:21:09.150469408Z [bob1] detected 10000 of 10000 pulses; sifted key: 5002 bits; QBER 1.2% on 1250 sample bits (abort above 11%)
+bob1-1     | 2026-11-30T12:21:09.150506658Z [bob1] error correction (cascade): 51 round trips, 645 bits leaked, 72 errors fixed
+bob1-1     | 2026-11-30T12:21:09.150509658Z [bob1] privacy amplification: 3752 -> 2688 bits
+bob1-1     | 2026-11-30T12:21:09.150511450Z [bob1] final key: 2688 bits, fingerprint (sha256) 5bf76a7792281cfe  <- compare with the other side
+bob17-1    | 2026-11-30T12:21:06.142739847Z [bob17] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob17-1    | 2026-11-30T12:21:09.263643145Z [bob17] detected 10000 of 10000 pulses; sifted key: 4968 bits; QBER 1.9% on 1242 sample bits (abort above 11%)
+bob17-1    | 2026-11-30T12:21:09.263719936Z [bob17] error correction (cascade): 44 round trips, 677 bits leaked, 74 errors fixed
+bob17-1    | 2026-11-30T12:21:09.263727770Z [bob17] privacy amplification: 3726 -> 2486 bits
+bob17-1    | 2026-11-30T12:21:09.263729561Z [bob17] final key: 2486 bits, fingerprint (sha256) cf1a3d5a787336dc  <- compare with the other side
+alice4-1   | 2026-11-30T12:21:07.799995256Z [alice4] mode kerberos-mic; 1 session(s) with bob4 at bob4:5000
+alice4-1   | 2026-11-30T12:21:07.810800855Z [alice4] got a TGT in 16.4 ms
+alice4-1   | 2026-11-30T12:21:08.870339189Z [alice4] detected 10000 of 10000 pulses; sifted key: 5050 bits; QBER 1.7% on 1262 sample bits (abort above 11%)
+alice4-1   | 2026-11-30T12:21:08.870395314Z [alice4] error correction (cascade): 47 round trips, 745 bits leaked
+alice4-1   | 2026-11-30T12:21:08.870397981Z [alice4] privacy amplification: 3788 -> 2496 bits
+alice4-1   | 2026-11-30T12:21:08.870399147Z [alice4] final key: 2496 bits, fingerprint (sha256) 6adad47467df3f0e  <- compare with the other side
+bob21-1    | 2026-11-30T12:21:05.138036244Z [bob21] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob21-1    | 2026-11-30T12:21:09.028585150Z [bob21] detected 10000 of 10000 pulses; sifted key: 5015 bits; QBER 2.9% on 1254 sample bits (abort above 11%)
+bob21-1    | 2026-11-30T12:21:09.028607775Z [bob21] error correction (cascade): 22 round trips, 752 bits leaked, 78 errors fixed
+bob21-1    | 2026-11-30T12:21:09.028611109Z [bob21] privacy amplification: 3761 -> 2235 bits
+bob21-1    | 2026-11-30T12:21:09.028612692Z [bob21] final key: 2235 bits, fingerprint (sha256) 128ad4f9a63b12a4  <- compare with the other side
+bob16-1    | 2026-11-30T12:21:03.064321694Z [bob16] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob16-1    | 2026-11-30T12:21:09.447664966Z [bob16] detected 10000 of 10000 pulses; sifted key: 5002 bits; QBER 3.0% on 1250 sample bits (abort above 11%)
+bob16-1    | 2026-11-30T12:21:09.447683800Z [bob16] error correction (cascade): 28 round trips, 702 bits leaked, 67 errors fixed
+bob16-1    | 2026-11-30T12:21:09.447685550Z [bob16] privacy amplification: 3752 -> 2261 bits
+bob16-1    | 2026-11-30T12:21:09.447686966Z [bob16] final key: 2261 bits, fingerprint (sha256) f0285891d2ea03ad  <- compare with the other side
+alice21-1  | 2026-11-30T12:21:07.800330547Z [alice21] mode kerberos-mic; 1 session(s) with bob21 at bob21:5000
+alice21-1  | 2026-11-30T12:21:08.814576654Z [alice21] got a TGT in 1023.6 ms
+alice21-1  | 2026-11-30T12:21:09.081645277Z [alice21] detected 10000 of 10000 pulses; sifted key: 5015 bits; QBER 2.9% on 1254 sample bits (abort above 11%)
+alice21-1  | 2026-11-30T12:21:09.087847471Z [alice21] error correction (cascade): 22 round trips, 752 bits leaked
+alice21-1  | 2026-11-30T12:21:09.087855346Z [alice21] privacy amplification: 3761 -> 2235 bits
+alice21-1  | 2026-11-30T12:21:09.087857137Z [alice21] final key: 2235 bits, fingerprint (sha256) 128ad4f9a63b12a4  <- compare with the other side
+alice31-1  | 2026-11-30T12:21:07.799948464Z [alice31] mode kerberos-mic; 1 session(s) with bob31 at bob31:5000
+alice31-1  | 2026-11-30T12:21:07.810259565Z [alice31] got a TGT in 7.9 ms
+alice31-1  | 2026-11-30T12:21:07.919722929Z [alice31] detected 10000 of 10000 pulses; sifted key: 4958 bits; QBER 2.7% on 1240 sample bits (abort above 11%)
+alice31-1  | 2026-11-30T12:21:07.919745221Z [alice31] error correction (cascade): 22 round trips, 743 bits leaked
+alice31-1  | 2026-11-30T12:21:07.919746471Z [alice31] privacy amplification: 3718 -> 2250 bits
+bob6-1     | 2026-11-30T12:21:04.302178503Z [bob6] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+alice31-1  | 2026-11-30T12:21:07.919747596Z [alice31] final key: 2250 bits, fingerprint (sha256) 9ceee4c39a0d84b1  <- compare with the other side
+bob6-1     | 2026-11-30T12:21:07.860678153Z [bob6] detected 10000 of 10000 pulses; sifted key: 4899 bits; QBER 1.8% on 1225 sample bits (abort above 11%)
+bob6-1     | 2026-11-30T12:21:07.860692778Z [bob6] error correction (cascade): 36 round trips, 662 bits leaked, 72 errors fixed
+bob6-1     | 2026-11-30T12:21:07.860694486Z [bob6] privacy amplification: 3674 -> 2468 bits
+bob6-1     | 2026-11-30T12:21:07.860695820Z [bob6] final key: 2468 bits, fingerprint (sha256) 752644e700051af3  <- compare with the other side
+bob25-1    | 2026-11-30T12:21:06.040169302Z [bob25] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob25-1    | 2026-11-30T12:21:09.236904832Z [bob25] detected 10000 of 10000 pulses; sifted key: 4970 bits; QBER 2.1% on 1242 sample bits (abort above 11%)
+bob25-1    | 2026-11-30T12:21:09.236917332Z [bob25] error correction (cascade): 30 round trips, 641 bits leaked, 65 errors fixed
+bob25-1    | 2026-11-30T12:21:09.236918915Z [bob25] privacy amplification: 3728 -> 2473 bits
+bob25-1    | 2026-11-30T12:21:09.236920165Z [bob25] final key: 2473 bits, fingerprint (sha256) 2e07d135fa98660b  <- compare with the other side
+bob4-1     | 2026-11-30T12:21:05.283965348Z [bob4] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob4-1     | 2026-11-30T12:21:08.870308356Z [bob4] detected 10000 of 10000 pulses; sifted key: 5050 bits; QBER 1.7% on 1262 sample bits (abort above 11%)
+bob4-1     | 2026-11-30T12:21:08.870328606Z [bob4] error correction (cascade): 47 round trips, 745 bits leaked, 84 errors fixed
+bob4-1     | 2026-11-30T12:21:08.870330106Z [bob4] privacy amplification: 3788 -> 2496 bits
+bob4-1     | 2026-11-30T12:21:08.870331731Z [bob4] final key: 2496 bits, fingerprint (sha256) 6adad47467df3f0e  <- compare with the other side
+alice20-1  | 2026-11-30T12:21:07.801358461Z [alice20] mode kerberos-mic; 1 session(s) with bob20 at bob20:5000
+alice20-1  | 2026-11-30T12:21:07.825580986Z [alice20] got a TGT in 17.3 ms
+alice20-1  | 2026-11-30T12:21:07.901764180Z [alice20] detected 10000 of 10000 pulses; sifted key: 4983 bits; QBER 2.2% on 1246 sample bits (abort above 11%)
+alice20-1  | 2026-11-30T12:21:07.901776555Z [alice20] error correction (cascade): 38 round trips, 741 bits leaked
+alice20-1  | 2026-11-30T12:21:07.901777680Z [alice20] privacy amplification: 3737 -> 2366 bits
+alice20-1  | 2026-11-30T12:21:07.901778847Z [alice20] final key: 2366 bits, fingerprint (sha256) cdc7dfd83f1c6a31  <- compare with the other side
+alice27-1  | 2026-11-30T12:21:07.799878464Z [alice27] mode kerberos-mic; 1 session(s) with bob27 at bob27:5000
+alice27-1  | 2026-11-30T12:21:07.804880161Z [alice27] got a TGT in 6.8 ms
+alice27-1  | 2026-11-30T12:21:07.904987589Z [alice27] detected 10000 of 10000 pulses; sifted key: 5046 bits; QBER 2.1% on 1262 sample bits (abort above 11%)
+alice27-1  | 2026-11-30T12:21:07.904992172Z [alice27] error correction (cascade): 37 round trips, 735 bits leaked
+alice27-1  | 2026-11-30T12:21:07.904993006Z [alice27] privacy amplification: 3784 -> 2434 bits
+alice27-1  | 2026-11-30T12:21:07.904993839Z [alice27] final key: 2434 bits, fingerprint (sha256) 7833a5778897b611  <- compare with the other side
+alice9-1   | 2026-11-30T12:21:07.800523421Z [alice9] mode kerberos-mic; 1 session(s) with bob9 at bob9:5000
+alice9-1   | 2026-11-30T12:21:07.825565111Z [alice9] got a TGT in 31.6 ms
+alice9-1   | 2026-11-30T12:21:08.025881719Z [alice9] detected 10000 of 10000 pulses; sifted key: 4973 bits; QBER 2.1% on 1243 sample bits (abort above 11%)
+alice9-1   | 2026-11-30T12:21:08.025895677Z [alice9] error correction (cascade): 42 round trips, 727 bits leaked
+alice9-1   | 2026-11-30T12:21:08.025897094Z [alice9] privacy amplification: 3730 -> 2389 bits
+alice9-1   | 2026-11-30T12:21:08.025898177Z [alice9] final key: 2389 bits, fingerprint (sha256) 31813ff3a96a0f2e  <- compare with the other side
+alice6-1   | 2026-11-30T12:21:07.799965131Z [alice6] mode kerberos-mic; 1 session(s) with bob6 at bob6:5000
+alice6-1   | 2026-11-30T12:21:07.805498868Z [alice6] got a TGT in 14.5 ms
+alice6-1   | 2026-11-30T12:21:07.854539126Z [alice6] detected 10000 of 10000 pulses; sifted key: 4899 bits; QBER 1.8% on 1225 sample bits (abort above 11%)
+alice6-1   | 2026-11-30T12:21:07.854552126Z [alice6] error correction (cascade): 36 round trips, 662 bits leaked
+alice6-1   | 2026-11-30T12:21:07.854553376Z [alice6] privacy amplification: 3674 -> 2468 bits
+alice6-1   | 2026-11-30T12:21:07.854554459Z [alice6] final key: 2468 bits, fingerprint (sha256) 752644e700051af3  <- compare with the other side
+bob32-1    | 2026-11-30T12:21:03.544956251Z [bob32] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob32-1    | 2026-11-30T12:21:09.236929832Z [bob32] detected 10000 of 10000 pulses; sifted key: 5014 bits; QBER 1.9% on 1254 sample bits (abort above 11%)
+bob32-1    | 2026-11-30T12:21:09.236935582Z [bob32] error correction (cascade): 44 round trips, 692 bits leaked, 76 errors fixed
+bob32-1    | 2026-11-30T12:21:09.236936749Z [bob32] privacy amplification: 3760 -> 2488 bits
+bob32-1    | 2026-11-30T12:21:09.236937957Z [bob32] final key: 2488 bits, fingerprint (sha256) 50552cb2ad6a6113  <- compare with the other side
+bob19-1    | 2026-11-30T12:21:03.879538461Z [bob19] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob19-1    | 2026-11-30T12:21:07.919757221Z [bob19] detected 10000 of 10000 pulses; sifted key: 5015 bits; QBER 1.4% on 1254 sample bits (abort above 11%)
+bob19-1    | 2026-11-30T12:21:07.919765846Z [bob19] error correction (cascade): 58 round trips, 620 bits leaked, 67 errors fixed
+bob19-1    | 2026-11-30T12:21:07.919767096Z [bob19] privacy amplification: 3761 -> 2666 bits
+bob19-1    | 2026-11-30T12:21:07.919768262Z [bob19] final key: 2666 bits, fingerprint (sha256) 6b90cc9aaf7c72fb  <- compare with the other side
+alice10-1  | 2026-11-30T12:21:07.800294880Z [alice10] mode kerberos-mic; 1 session(s) with bob10 at bob10:5000
+alice10-1  | 2026-11-30T12:21:07.805691117Z [alice10] got a TGT in 8.5 ms
+alice10-1  | 2026-11-30T12:21:07.947492821Z [alice10] detected 10000 of 10000 pulses; sifted key: 5067 bits; QBER 1.7% on 1267 sample bits (abort above 11%)
+alice10-1  | 2026-11-30T12:21:07.947511821Z [alice10] error correction (cascade): 53 round trips, 645 bits leaked
+alice10-1  | 2026-11-30T12:21:07.947513155Z [alice10] privacy amplification: 3800 -> 2608 bits
+alice10-1  | 2026-11-30T12:21:07.947514446Z [alice10] final key: 2608 bits, fingerprint (sha256) 4d936d6ddf7d60ca  <- compare with the other side
+alice32-1  | 2026-11-30T12:21:07.800411296Z [alice32] mode kerberos-mic; 1 session(s) with bob32 at bob32:5000
+alice32-1  | 2026-11-30T12:21:08.814328321Z [alice32] got a TGT in 1025.2 ms
+alice32-1  | 2026-11-30T12:21:09.236944707Z [alice32] detected 10000 of 10000 pulses; sifted key: 5014 bits; QBER 1.9% on 1254 sample bits (abort above 11%)
+alice32-1  | 2026-11-30T12:21:09.236950624Z [alice32] error correction (cascade): 44 round trips, 692 bits leaked
+alice32-1  | 2026-11-30T12:21:09.236951874Z [alice32] privacy amplification: 3760 -> 2488 bits
+alice32-1  | 2026-11-30T12:21:09.236958082Z [alice32] final key: 2488 bits, fingerprint (sha256) 50552cb2ad6a6113  <- compare with the other side
+alice3-1   | 2026-11-30T12:21:07.800375046Z [alice3] mode kerberos-mic; 1 session(s) with bob3 at bob3:5000
+alice3-1   | 2026-11-30T12:21:07.810247940Z [alice3] got a TGT in 15.2 ms
+alice3-1   | 2026-11-30T12:21:08.848592074Z [alice3] detected 10000 of 10000 pulses; sifted key: 4911 bits; QBER 2.0% on 1228 sample bits (abort above 11%)
+alice3-1   | 2026-11-30T12:21:08.848603990Z [alice3] error correction (cascade): 49 round trips, 680 bits leaked
+alice3-1   | 2026-11-30T12:21:08.848605740Z [alice3] privacy amplification: 3683 -> 2408 bits
+alice3-1   | 2026-11-30T12:21:08.848607032Z [alice3] final key: 2408 bits, fingerprint (sha256) 392c317c8d2051a5  <- compare with the other side
+alice12-1  | 2026-11-30T12:21:07.800461505Z [alice12] mode kerberos-mic; 1 session(s) with bob12 at bob12:5000
+alice12-1  | 2026-11-30T12:21:08.815078736Z [alice12] got a TGT in 1018.5 ms
+alice12-1  | 2026-11-30T12:21:09.181051545Z [alice12] detected 10000 of 10000 pulses; sifted key: 5031 bits; QBER 1.7% on 1258 sample bits (abort above 11%)
+alice12-1  | 2026-11-30T12:21:09.181079754Z [alice12] error correction (cascade): 44 round trips, 662 bits leaked
+alice12-1  | 2026-11-30T12:21:09.181082170Z [alice12] privacy amplification: 3773 -> 2565 bits
+alice12-1  | 2026-11-30T12:21:09.181083795Z [alice12] final key: 2565 bits, fingerprint (sha256) 6de4a1fec9e86d23  <- compare with the other side
+alice8-1   | 2026-11-30T12:21:07.800015214Z [alice8] mode kerberos-mic; 1 session(s) with bob8 at bob8:5000
+alice8-1   | 2026-11-30T12:21:07.810274106Z [alice8] got a TGT in 12.4 ms
+alice8-1   | 2026-11-30T12:21:07.889163043Z [alice8] detected 10000 of 10000 pulses; sifted key: 5005 bits; QBER 2.2% on 1251 sample bits (abort above 11%)
+alice8-1   | 2026-11-30T12:21:07.889178793Z [alice8] error correction (cascade): 35 round trips, 714 bits leaked
+alice8-1   | 2026-11-30T12:21:07.889182502Z [alice8] privacy amplification: 3754 -> 2409 bits
+alice8-1   | 2026-11-30T12:21:07.889186960Z [alice8] final key: 2409 bits, fingerprint (sha256) 9d1c23bda81317fb  <- compare with the other side
+alice19-1  | 2026-11-30T12:21:07.800171089Z [alice19] mode kerberos-mic; 1 session(s) with bob19 at bob19:5000
+bob9-1     | 2026-11-30T12:21:05.044936846Z [bob9] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob9-1     | 2026-11-30T12:21:08.037309567Z [bob9] detected 10000 of 10000 pulses; sifted key: 4973 bits; QBER 2.1% on 1243 sample bits (abort above 11%)
+bob9-1     | 2026-11-30T12:21:08.037326983Z [bob9] error correction (cascade): 42 round trips, 727 bits leaked, 78 errors fixed
+bob9-1     | 2026-11-30T12:21:08.037328275Z [bob9] privacy amplification: 3730 -> 2389 bits
+bob9-1     | 2026-11-30T12:21:08.037329483Z [bob9] final key: 2389 bits, fingerprint (sha256) 31813ff3a96a0f2e  <- compare with the other side
+alice19-1  | 2026-11-30T12:21:07.826819942Z [alice19] got a TGT in 31.9 ms
+alice19-1  | 2026-11-30T12:21:07.904939673Z [alice19] detected 10000 of 10000 pulses; sifted key: 5015 bits; QBER 1.4% on 1254 sample bits (abort above 11%)
+bob3-1     | 2026-11-30T12:21:05.516821240Z [bob3] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+alice19-1  | 2026-11-30T12:21:07.904949506Z [alice19] error correction (cascade): 58 round trips, 620 bits leaked
+bob3-1     | 2026-11-30T12:21:08.863516205Z [bob3] detected 10000 of 10000 pulses; sifted key: 4911 bits; QBER 2.0% on 1228 sample bits (abort above 11%)
+alice19-1  | 2026-11-30T12:21:07.904950631Z [alice19] privacy amplification: 3761 -> 2666 bits
+bob3-1     | 2026-11-30T12:21:08.863531330Z [bob3] error correction (cascade): 49 round trips, 680 bits leaked, 71 errors fixed
+bob3-1     | 2026-11-30T12:21:08.863532830Z [bob3] privacy amplification: 3683 -> 2408 bits
+alice19-1  | 2026-11-30T12:21:07.904951548Z [alice19] final key: 2666 bits, fingerprint (sha256) 6b90cc9aaf7c72fb  <- compare with the other side
+bob3-1     | 2026-11-30T12:21:08.863534163Z [bob3] final key: 2408 bits, fingerprint (sha256) 392c317c8d2051a5  <- compare with the other side
+bob7-1     | 2026-11-30T12:21:04.604276969Z [bob7] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob7-1     | 2026-11-30T12:21:08.984569045Z [bob7] detected 10000 of 10000 pulses; sifted key: 5001 bits; QBER 2.2% on 1250 sample bits (abort above 11%)
+bob7-1     | 2026-11-30T12:21:08.984581003Z [bob7] error correction (cascade): 46 round trips, 685 bits leaked, 74 errors fixed
+bob7-1     | 2026-11-30T12:21:08.984582253Z [bob7] privacy amplification: 3751 -> 2435 bits
+bob7-1     | 2026-11-30T12:21:08.984583337Z [bob7] final key: 2435 bits, fingerprint (sha256) 6cef991131cb60d7  <- compare with the other side
+bob29-1    | 2026-11-30T12:21:06.439708257Z [bob29] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob29-1    | 2026-11-30T12:21:08.855218391Z [bob29] detected 10000 of 10000 pulses; sifted key: 4950 bits; QBER 2.2% on 1238 sample bits (abort above 11%)
+bob29-1    | 2026-11-30T12:21:08.855235766Z [bob29] error correction (cascade): 51 round trips, 738 bits leaked, 84 errors fixed
+bob29-1    | 2026-11-30T12:21:08.855240225Z [bob29] privacy amplification: 3712 -> 2345 bits
+bob29-1    | 2026-11-30T12:21:08.855242308Z [bob29] final key: 2345 bits, fingerprint (sha256) e508f1a559407702  <- compare with the other side
+kdc-1      | 2026-11-30T12:20:59.260527664Z Starting Kerberos KDC...
+kdc-1      | 2026-11-30T12:20:59.260550997Z Initializing Kerberos database...
+kdc-1      | 2026-11-30T12:20:59.313127319Z Initializing database '/var/lib/krb5kdc/principal' for realm 'PROJECT.TEST',
+kdc-1      | 2026-11-30T12:20:59.313141944Z master key name 'K/M@PROJECT.TEST'
+kdc-1      | 2026-11-30T12:20:59.313307777Z Starting KDC daemon...
+kdc-1      | 2026-11-30T12:20:59.313379652Z Starting Kerberos administration daemon...
+kdc-1      | 2026-11-30T12:20:59.315281022Z kadmind: starting...
+kdc-1      | 2026-11-30T12:20:59.315957687Z krb5kdc: starting...
+alice23-1  | 2026-11-30T12:21:07.799702173Z [alice23] mode kerberos-mic; 1 session(s) with bob23 at bob23:5000
+alice23-1  | 2026-11-30T12:21:07.810483897Z [alice23] got a TGT in 7.2 ms
+alice23-1  | 2026-11-30T12:21:08.854469435Z [alice23] detected 10000 of 10000 pulses; sifted key: 4996 bits; QBER 1.6% on 1249 sample bits (abort above 11%)
+alice23-1  | 2026-11-30T12:21:08.854488726Z [alice23] error correction (cascade): 43 round trips, 683 bits leaked
+alice23-1  | 2026-11-30T12:21:08.854490351Z [alice23] privacy amplification: 3747 -> 2553 bits
+alice23-1  | 2026-11-30T12:21:08.854491810Z [alice23] final key: 2553 bits, fingerprint (sha256) 3455f930b0c6dbda  <- compare with the other side
+bob5-1     | 2026-11-30T12:21:05.319844386Z [bob5] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob5-1     | 2026-11-30T12:21:09.181168003Z [bob5] detected 10000 of 10000 pulses; sifted key: 5027 bits; QBER 2.0% on 1257 sample bits (abort above 11%)
+bob5-1     | 2026-11-30T12:21:09.181174712Z [bob5] error correction (cascade): 57 round trips, 776 bits leaked, 92 errors fixed
+bob5-1     | 2026-11-30T12:21:09.181175878Z [bob5] privacy amplification: 3770 -> 2396 bits
+bob5-1     | 2026-11-30T12:21:09.181177003Z [bob5] final key: 2396 bits, fingerprint (sha256) 7c13956cb0aa8304  <- compare with the other side
+bob2-1     | 2026-11-30T12:21:03.858738721Z [bob2] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob2-1     | 2026-11-30T12:21:07.935488683Z [bob2] detected 10000 of 10000 pulses; sifted key: 4950 bits; QBER 1.8% on 1238 sample bits (abort above 11%)
+bob2-1     | 2026-11-30T12:21:07.935511266Z [bob2] error correction (cascade): 50 round trips, 736 bits leaked, 81 errors fixed
+bob2-1     | 2026-11-30T12:21:07.935514100Z [bob2] privacy amplification: 3712 -> 2431 bits
+bob2-1     | 2026-11-30T12:21:07.935515641Z [bob2] final key: 2431 bits, fingerprint (sha256) 0603f823878910f9  <- compare with the other side
+alice30-1  | 2026-11-30T12:21:07.799767881Z [alice30] mode kerberos-mic; 1 session(s) with bob30 at bob30:5000
+alice30-1  | 2026-11-30T12:21:07.825639528Z [alice30] got a TGT in 22.2 ms
+alice30-1  | 2026-11-30T12:21:07.907698749Z [alice30] detected 10000 of 10000 pulses; sifted key: 5051 bits; QBER 2.2% on 1263 sample bits (abort above 11%)
+alice30-1  | 2026-11-30T12:21:07.907709541Z [alice30] error correction (cascade): 40 round trips, 687 bits leaked
+alice30-1  | 2026-11-30T12:21:07.907712458Z [alice30] privacy amplification: 3788 -> 2453 bits
+alice30-1  | 2026-11-30T12:21:07.907713416Z [alice30] final key: 2453 bits, fingerprint (sha256) db7ea11460fddf99  <- compare with the other side
+bob15-1    | 2026-11-30T12:21:04.876098218Z [bob15] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob15-1    | 2026-11-30T12:21:07.955596677Z [bob15] detected 10000 of 10000 pulses; sifted key: 5059 bits; QBER 2.8% on 1265 sample bits (abort above 11%)
+bob15-1    | 2026-11-30T12:21:07.955602302Z [bob15] error correction (cascade): 28 round trips, 687 bits leaked, 66 errors fixed
+bob15-1    | 2026-11-30T12:21:07.955603219Z [bob15] privacy amplification: 3794 -> 2347 bits
+bob15-1    | 2026-11-30T12:21:07.955604052Z [bob15] final key: 2347 bits, fingerprint (sha256) 8523abd9de7312fa  <- compare with the other side
+alice18-1  | 2026-11-30T12:21:07.800143005Z [alice18] mode kerberos-mic; 1 session(s) with bob18 at bob18:5000
+alice18-1  | 2026-11-30T12:21:08.822793093Z [alice18] got a TGT in 1027.0 ms
+alice18-1  | 2026-11-30T12:21:09.262396064Z [alice18] detected 10000 of 10000 pulses; sifted key: 5006 bits; QBER 1.7% on 1252 sample bits (abort above 11%)
+alice18-1  | 2026-11-30T12:21:09.262401689Z [alice18] error correction (cascade): 38 round trips, 596 bits leaked
+alice18-1  | 2026-11-30T12:21:09.262402898Z [alice18] privacy amplification: 3754 -> 2630 bits
+alice18-1  | 2026-11-30T12:21:09.262404023Z [alice18] final key: 2630 bits, fingerprint (sha256) 8321f9934519f496  <- compare with the other side
+bob28-1    | 2026-11-30T12:21:03.522013724Z [bob28] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob28-1    | 2026-11-30T12:21:09.114283493Z [bob28] detected 10000 of 10000 pulses; sifted key: 5021 bits; QBER 2.3% on 1255 sample bits (abort above 11%)
+bob28-1    | 2026-11-30T12:21:09.114304493Z [bob28] error correction (cascade): 44 round trips, 806 bits leaked, 96 errors fixed
+bob28-1    | 2026-11-30T12:21:09.114309618Z [bob28] privacy amplification: 3766 -> 2296 bits
+bob28-1    | 2026-11-30T12:21:09.114314409Z [bob28] final key: 2296 bits, fingerprint (sha256) 973c8c4f2635616e  <- compare with the other side
+alice25-1  | 2026-11-30T12:21:07.799892506Z [alice25] mode kerberos-mic; 1 session(s) with bob25 at bob25:5000
+alice25-1  | 2026-11-30T12:21:08.814623653Z [alice25] got a TGT in 1020.8 ms
+alice25-1  | 2026-11-30T12:21:09.235529585Z [alice25] detected 10000 of 10000 pulses; sifted key: 4970 bits; QBER 2.1% on 1242 sample bits (abort above 11%)
+alice25-1  | 2026-11-30T12:21:09.235547460Z [alice25] error correction (cascade): 30 round trips, 641 bits leaked
+alice25-1  | 2026-11-30T12:21:09.235549127Z [alice25] privacy amplification: 3728 -> 2473 bits
+alice25-1  | 2026-11-30T12:21:09.235550752Z [alice25] final key: 2473 bits, fingerprint (sha256) 2e07d135fa98660b  <- compare with the other side
+bob18-1    | 2026-11-30T12:21:05.442502504Z [bob18] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob18-1    | 2026-11-30T12:21:09.262358814Z [bob18] detected 10000 of 10000 pulses; sifted key: 5006 bits; QBER 1.7% on 1252 sample bits (abort above 11%)
+bob18-1    | 2026-11-30T12:21:09.262371314Z [bob18] error correction (cascade): 38 round trips, 596 bits leaked, 61 errors fixed
+bob18-1    | 2026-11-30T12:21:09.262372856Z [bob18] privacy amplification: 3754 -> 2630 bits
+bob18-1    | 2026-11-30T12:21:09.262374398Z [bob18] final key: 2630 bits, fingerprint (sha256) 8321f9934519f496  <- compare with the other side
+alice17-1  | 2026-11-30T12:21:07.800061505Z [alice17] mode kerberos-mic; 1 session(s) with bob17 at bob17:5000
+bob12-1    | 2026-11-30T12:21:04.866623950Z [bob12] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+alice17-1  | 2026-11-30T12:21:08.822765676Z [alice17] got a TGT in 1021.9 ms
+alice17-1  | 2026-11-30T12:21:09.263775519Z [alice17] detected 10000 of 10000 pulses; sifted key: 4968 bits; QBER 1.9% on 1242 sample bits (abort above 11%)
+alice17-1  | 2026-11-30T12:21:09.263788811Z [alice17] error correction (cascade): 44 round trips, 677 bits leaked
+alice17-1  | 2026-11-30T12:21:09.263790894Z [alice17] privacy amplification: 3726 -> 2486 bits
+alice17-1  | 2026-11-30T12:21:09.263792144Z [alice17] final key: 2486 bits, fingerprint (sha256) cf1a3d5a787336dc  <- compare with the other side
+bob12-1    | 2026-11-30T12:21:09.181133337Z [bob12] detected 10000 of 10000 pulses; sifted key: 5031 bits; QBER 1.7% on 1258 sample bits (abort above 11%)
+bob12-1    | 2026-11-30T12:21:09.181141504Z [bob12] error correction (cascade): 44 round trips, 662 bits leaked, 71 errors fixed
+bob12-1    | 2026-11-30T12:21:09.181142837Z [bob12] privacy amplification: 3773 -> 2565 bits
+bob12-1    | 2026-11-30T12:21:09.181144004Z [bob12] final key: 2565 bits, fingerprint (sha256) 6de4a1fec9e86d23  <- compare with the other side
+bob24-1    | 2026-11-30T12:21:05.083609627Z [bob24] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+alice15-1  | 2026-11-30T12:21:07.801166503Z [alice15] mode kerberos-mic; 1 session(s) with bob15 at bob15:5000
+bob24-1    | 2026-11-30T12:21:07.955557469Z [bob24] detected 10000 of 10000 pulses; sifted key: 5053 bits; QBER 1.7% on 1263 sample bits (abort above 11%)
+bob24-1    | 2026-11-30T12:21:07.955584094Z [bob24] error correction (cascade): 54 round trips, 697 bits leaked, 77 errors fixed
+bob24-1    | 2026-11-30T12:21:07.955586052Z [bob24] privacy amplification: 3790 -> 2546 bits
+bob24-1    | 2026-11-30T12:21:07.955587469Z [bob24] final key: 2546 bits, fingerprint (sha256) bb96219d6837af9d  <- compare with the other side
+alice15-1  | 2026-11-30T12:21:07.811451603Z [alice15] got a TGT in 27.7 ms
+alice15-1  | 2026-11-30T12:21:07.955612010Z [alice15] detected 10000 of 10000 pulses; sifted key: 5059 bits; QBER 2.8% on 1265 sample bits (abort above 11%)
+alice15-1  | 2026-11-30T12:21:07.955616219Z [alice15] error correction (cascade): 28 round trips, 687 bits leaked
+alice28-1  | 2026-11-30T12:21:07.801242961Z [alice28] mode kerberos-mic; 1 session(s) with bob28 at bob28:5000
+bob26-1    | 2026-11-30T12:21:05.843080322Z [bob26] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+alice28-1  | 2026-11-30T12:21:08.815095694Z [alice28] got a TGT in 1025.2 ms
+alice28-1  | 2026-11-30T12:21:09.107597966Z [alice28] detected 10000 of 10000 pulses; sifted key: 5021 bits; QBER 2.3% on 1255 sample bits (abort above 11%)
+alice28-1  | 2026-11-30T12:21:09.107604383Z [alice28] error correction (cascade): 44 round trips, 806 bits leaked
+alice28-1  | 2026-11-30T12:21:09.107605466Z [alice28] privacy amplification: 3766 -> 2296 bits
+alice28-1  | 2026-11-30T12:21:09.107606550Z [alice28] final key: 2296 bits, fingerprint (sha256) 973c8c4f2635616e  <- compare with the other side
+alice15-1  | 2026-11-30T12:21:07.955617177Z [alice15] privacy amplification: 3794 -> 2347 bits
+alice15-1  | 2026-11-30T12:21:07.955621427Z [alice15] final key: 2347 bits, fingerprint (sha256) 8523abd9de7312fa  <- compare with the other side
+alice26-1  | 2026-11-30T12:21:07.800294088Z [alice26] mode kerberos-mic; 1 session(s) with bob26 at bob26:5000
+alice26-1  | 2026-11-30T12:21:08.814446154Z [alice26] got a TGT in 1023.9 ms
+alice26-1  | 2026-11-30T12:21:08.975779649Z [alice26] detected 10000 of 10000 pulses; sifted key: 4998 bits; QBER 1.8% on 1250 sample bits (abort above 11%)
+alice26-1  | 2026-11-30T12:21:08.975798316Z [alice26] error correction (cascade): 24 round trips, 625 bits leaked
+alice26-1  | 2026-11-30T12:21:08.975800232Z [alice26] privacy amplification: 3748 -> 2560 bits
+alice26-1  | 2026-11-30T12:21:08.975801607Z [alice26] final key: 2560 bits, fingerprint (sha256) 6432929257c8792f  <- compare with the other side
+bob26-1    | 2026-11-30T12:21:08.984521004Z [bob26] detected 10000 of 10000 pulses; sifted key: 4998 bits; QBER 1.8% on 1250 sample bits (abort above 11%)
+bob26-1    | 2026-11-30T12:21:08.984546712Z [bob26] error correction (cascade): 24 round trips, 625 bits leaked, 65 errors fixed
+bob26-1    | 2026-11-30T12:21:08.984549003Z [bob26] privacy amplification: 3748 -> 2560 bits
+bob26-1    | 2026-11-30T12:21:08.984550628Z [bob26] final key: 2560 bits, fingerprint (sha256) 6432929257c8792f  <- compare with the other side
+alice13-1  | 2026-11-30T12:21:07.800214588Z [alice13] mode kerberos-mic; 1 session(s) with bob13 at bob13:5000
+bob30-1    | 2026-11-30T12:21:06.068565317Z [bob30] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+alice13-1  | 2026-11-30T12:21:08.822841176Z [alice13] got a TGT in 1025.3 ms
+alice13-1  | 2026-11-30T12:21:09.262411064Z [alice13] detected 10000 of 10000 pulses; sifted key: 5012 bits; QBER 2.1% on 1253 sample bits (abort above 11%)
+alice13-1  | 2026-11-30T12:21:09.262417439Z [alice13] error correction (cascade): 30 round trips, 700 bits leaked
+alice13-1  | 2026-11-30T12:21:09.262418606Z [alice13] privacy amplification: 3759 -> 2445 bits
+bob30-1    | 2026-11-30T12:21:07.907489125Z [bob30] detected 10000 of 10000 pulses; sifted key: 5051 bits; QBER 2.2% on 1263 sample bits (abort above 11%)
+bob30-1    | 2026-11-30T12:21:07.907514625Z [bob30] error correction (cascade): 40 round trips, 687 bits leaked, 71 errors fixed
+bob30-1    | 2026-11-30T12:21:07.907517375Z [bob30] privacy amplification: 3788 -> 2453 bits
+bob30-1    | 2026-11-30T12:21:07.907518500Z [bob30] final key: 2453 bits, fingerprint (sha256) db7ea11460fddf99  <- compare with the other side
+alice13-1  | 2026-11-30T12:21:09.262419606Z [alice13] final key: 2445 bits, fingerprint (sha256) 4b7c13465530af05  <- compare with the other side
+alice22-1  | 2026-11-30T12:21:07.801210128Z [alice22] mode kerberos-mic; 1 session(s) with bob22 at bob22:5000
+bob11-1    | 2026-11-30T12:21:03.663964497Z [bob11] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+bob22-1    | 2026-11-30T12:21:06.328068651Z [bob22] mode kerberos-mic; listening: classical :5000, quantum :5001; fibre: error rate 2.0%, loss 0.0%
+alice1-1   | 2026-11-30T12:21:07.799616715Z [alice1] mode kerberos-mic; 1 session(s) with bob1 at bob1:5000
+bob11-1    | 2026-11-30T12:21:07.895463570Z [bob11] detected 10000 of 10000 pulses; sifted key: 4987 bits; QBER 1.8% on 1247 sample bits (abort above 11%)
+bob11-1    | 2026-11-30T12:21:07.895484945Z [bob11] error correction (cascade): 56 round trips, 727 bits leaked, 81 errors fixed
+bob11-1    | 2026-11-30T12:21:07.895487695Z [bob11] privacy amplification: 3740 -> 2467 bits
+bob11-1    | 2026-11-30T12:21:07.895489237Z [bob11] final key: 2467 bits, fingerprint (sha256) 2633e45720d43484  <- compare with the other side
+alice22-1  | 2026-11-30T12:21:08.814968736Z [alice22] got a TGT in 1024.8 ms
+alice22-1  | 2026-11-30T12:21:09.081665777Z [alice22] detected 10000 of 10000 pulses; sifted key: 4958 bits; QBER 2.3% on 1240 sample bits (abort above 11%)
+alice22-1  | 2026-11-30T12:21:09.081682943Z [alice22] error correction (cascade): 22 round trips, 554 bits leaked
+alice22-1  | 2026-11-30T12:21:09.081687777Z [alice22] privacy amplification: 3718 -> 2502 bits
+alice22-1  | 2026-11-30T12:21:09.081692110Z [alice22] final key: 2502 bits, fingerprint (sha256) a7f8de60b669970d  <- compare with the other side
+alice1-1   | 2026-11-30T12:21:08.814985653Z [alice1] got a TGT in 1023.6 ms
+alice1-1   | 2026-11-30T12:21:09.150521658Z [alice1] detected 10000 of 10000 pulses; sifted key: 5002 bits; QBER 1.2% on 1250 sample bits (abort above 11%)
+alice1-1   | 2026-11-30T12:21:09.150528325Z [alice1] error correction (cascade): 51 round trips, 645 bits leaked
+bob22-1    | 2026-11-30T12:21:09.018334383Z [bob22] detected 10000 of 10000 pulses; sifted key: 4958 bits; QBER 2.3% on 1240 sample bits (abort above 11%)
+alice1-1   | 2026-11-30T12:21:09.150529575Z [alice1] privacy amplification: 3752 -> 2688 bits
+bob22-1    | 2026-11-30T12:21:09.018351466Z [bob22] error correction (cascade): 22 round trips, 554 bits leaked, 49 errors fixed
+bob22-1    | 2026-11-30T12:21:09.018353258Z [bob22] privacy amplification: 3718 -> 2502 bits
+alice1-1   | 2026-11-30T12:21:09.150530825Z [alice1] final key: 2688 bits, fingerprint (sha256) 5bf76a7792281cfe  <- compare with the other side
+bob22-1    | 2026-11-30T12:21:09.018354883Z [bob22] final key: 2502 bits, fingerprint (sha256) a7f8de60b669970d  <- compare with the other side

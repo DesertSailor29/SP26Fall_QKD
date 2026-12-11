@@ -1,0 +1,18 @@
+{
+ "modes": [
+  "none",
+  "psk",
+  "kerberos",
+  "kerberos-wrap"
+ ],
+ "pairs": [
+  1,
+  2,
+  4,
+  8
+ ],
+ "pulses": 10000,
+ "repeats": 2,
+ "rounds": 1,
+ "started": "2026-11-29 19:42:08"
+}

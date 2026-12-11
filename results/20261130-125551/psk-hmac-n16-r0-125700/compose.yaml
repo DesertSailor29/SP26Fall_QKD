@@ -1,0 +1,1961 @@
+{
+ "services": {
+  "bob1": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob1",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob1",
+    "--peer",
+    "alice1",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob1",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob1",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice1": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice1",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice1",
+    "--peer",
+    "bob1",
+    "-n",
+    "10000",
+    "--bob",
+    "bob1:5000",
+    "--quantum",
+    "bob1:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice1",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice1",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob2": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob2",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob2",
+    "--peer",
+    "alice2",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob2",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob2",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice2": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice2",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice2",
+    "--peer",
+    "bob2",
+    "-n",
+    "10000",
+    "--bob",
+    "bob2:5000",
+    "--quantum",
+    "bob2:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice2",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice2",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob3": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob3",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob3",
+    "--peer",
+    "alice3",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob3",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob3",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice3": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice3",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice3",
+    "--peer",
+    "bob3",
+    "-n",
+    "10000",
+    "--bob",
+    "bob3:5000",
+    "--quantum",
+    "bob3:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice3",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice3",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob4": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob4",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob4",
+    "--peer",
+    "alice4",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob4",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob4",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice4": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice4",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice4",
+    "--peer",
+    "bob4",
+    "-n",
+    "10000",
+    "--bob",
+    "bob4:5000",
+    "--quantum",
+    "bob4:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice4",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice4",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob5": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob5",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob5",
+    "--peer",
+    "alice5",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob5",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob5",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice5": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice5",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice5",
+    "--peer",
+    "bob5",
+    "-n",
+    "10000",
+    "--bob",
+    "bob5:5000",
+    "--quantum",
+    "bob5:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice5",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice5",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob6": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob6",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob6",
+    "--peer",
+    "alice6",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob6",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob6",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice6": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice6",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice6",
+    "--peer",
+    "bob6",
+    "-n",
+    "10000",
+    "--bob",
+    "bob6:5000",
+    "--quantum",
+    "bob6:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice6",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice6",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob7": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob7",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob7",
+    "--peer",
+    "alice7",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob7",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob7",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice7": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice7",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice7",
+    "--peer",
+    "bob7",
+    "-n",
+    "10000",
+    "--bob",
+    "bob7:5000",
+    "--quantum",
+    "bob7:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice7",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice7",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob8": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob8",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob8",
+    "--peer",
+    "alice8",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob8",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob8",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice8": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice8",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice8",
+    "--peer",
+    "bob8",
+    "-n",
+    "10000",
+    "--bob",
+    "bob8:5000",
+    "--quantum",
+    "bob8:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice8",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice8",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob9": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob9",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob9",
+    "--peer",
+    "alice9",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob9",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob9",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice9": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice9",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice9",
+    "--peer",
+    "bob9",
+    "-n",
+    "10000",
+    "--bob",
+    "bob9:5000",
+    "--quantum",
+    "bob9:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice9",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice9",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob10": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob10",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob10",
+    "--peer",
+    "alice10",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob10",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob10",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice10": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice10",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice10",
+    "--peer",
+    "bob10",
+    "-n",
+    "10000",
+    "--bob",
+    "bob10:5000",
+    "--quantum",
+    "bob10:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice10",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice10",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob11": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob11",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob11",
+    "--peer",
+    "alice11",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob11",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob11",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice11": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice11",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice11",
+    "--peer",
+    "bob11",
+    "-n",
+    "10000",
+    "--bob",
+    "bob11:5000",
+    "--quantum",
+    "bob11:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice11",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice11",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob12": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob12",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob12",
+    "--peer",
+    "alice12",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob12",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob12",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice12": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice12",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice12",
+    "--peer",
+    "bob12",
+    "-n",
+    "10000",
+    "--bob",
+    "bob12:5000",
+    "--quantum",
+    "bob12:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice12",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice12",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob13": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob13",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob13",
+    "--peer",
+    "alice13",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob13",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob13",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice13": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice13",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice13",
+    "--peer",
+    "bob13",
+    "-n",
+    "10000",
+    "--bob",
+    "bob13:5000",
+    "--quantum",
+    "bob13:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice13",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice13",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob14": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob14",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob14",
+    "--peer",
+    "alice14",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob14",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob14",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice14": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice14",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice14",
+    "--peer",
+    "bob14",
+    "-n",
+    "10000",
+    "--bob",
+    "bob14:5000",
+    "--quantum",
+    "bob14:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice14",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice14",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob15": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob15",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob15",
+    "--peer",
+    "alice15",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob15",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob15",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice15": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice15",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice15",
+    "--peer",
+    "bob15",
+    "-n",
+    "10000",
+    "--bob",
+    "bob15:5000",
+    "--quantum",
+    "bob15:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice15",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice15",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "bob16": {
+   "image": "qkdsim-party:latest",
+   "hostname": "bob16",
+   "user": "1000:1000",
+   "command": [
+    "bob",
+    "--id",
+    "bob16",
+    "--peer",
+    "alice16",
+    "--error-rate",
+    "0.02",
+    "--loss",
+    "0.0",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/bob16",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/bob16",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  },
+  "alice16": {
+   "image": "qkdsim-party:latest",
+   "hostname": "alice16",
+   "user": "1000:1000",
+   "command": [
+    "alice",
+    "--id",
+    "alice16",
+    "--peer",
+    "bob16",
+    "-n",
+    "10000",
+    "--bob",
+    "bob16:5000",
+    "--quantum",
+    "bob16:5001",
+    "--mode",
+    "psk",
+    "--run-id",
+    "psk-hmac-n16-r0-125700",
+    "--results",
+    "/results",
+    "--start-file",
+    "/control/start",
+    "--rounds",
+    "1",
+    "--krb-protect",
+    "mic",
+    "--realm",
+    "PROJECT.TEST",
+    "--ec",
+    "cascade",
+    "--pa",
+    "toeplitz"
+   ],
+   "volumes": [
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/results/alice16",
+     "target": "/results",
+     "read_only": false
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/control",
+     "target": "/control",
+     "read_only": true
+    },
+    {
+     "type": "bind",
+     "source": "/home/seb/Documents/Masters/1. Semester/Semester Project/SP26Fall_QKD/results/20261130-125551/psk-hmac-n16-r0-125700/secrets/alice16",
+     "target": "/secrets",
+     "read_only": true
+    }
+   ],
+   "environment": {
+    "HOME": "/tmp"
+   },
+   "networks": [
+    "qkd"
+   ]
+  }
+ },
+ "networks": {
+  "qkd": {
+   "driver": "bridge"
+  }
+ }
+}
