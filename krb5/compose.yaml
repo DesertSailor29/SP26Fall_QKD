@@ -1,70 +1,40 @@
+# KDC + Bob + Alice for the manual Kerberos/BB84 walkthrough (see README.md).
+# State lives in two named volumes: kdc-data (the Kerberos database) and keytabs
+# (Bob's keytab, written by the KDC, read by Bob). `docker compose down -v` wipes both.
 services:
   kdc:
-    build:
-      context: ./kdc
-
-    container_name: kdc
+    build: ./kdc
     hostname: kdc
-
     environment:
       KRB5_REALM: PROJECT.TEST
-      KDC_MASTER_PASSWORD: ${KDC_MASTER_PASSWORD:?Set KDC_MASTER_PASSWORD in .env}
-
-    ports:
-      - "88:88/tcp"
-      - "88:88/udp"
-
+      KDC_MASTER_PASSWORD: ${KDC_MASTER_PASSWORD:?Set KDC_MASTER_PASSWORD in .env (see .env.example)}
     volumes:
       - ./kdc/config/krb5.conf:/etc/krb5.conf:ro
       - ./kdc/config/kdc.conf:/etc/krb5kdc/kdc.conf:ro
       - ./kdc/config/kadm5.acl:/etc/krb5kdc/kadm5.acl:ro
-      - ./kdc/data:/var/lib/krb5kdc
-      - ./kdc/logs:/var/log/kerberos
-
-    restart: unless-stopped
-
-    networks:
-      - kerberos-network
+      - kdc-data:/var/lib/krb5kdc
+      - keytabs:/keytabs
 
   bob:
-    build:
-      context: ./bob
-
-    container_name: bob
+    build: ./app
     hostname: bob
-
+    command: ["python3", "bob.py"]
     environment:
-      KRB5_CONFIG: /etc/krb5.conf
-      KRB5_KTNAME: FILE:/etc/bob/bob.keytab
-
+      KRB5_KTNAME: FILE:/keytabs/bob.keytab
     volumes:
-      - ./bob/krb5.conf:/etc/krb5.conf:ro
-      - ./bob/keytabs/bob.keytab:/etc/bob/bob.keytab:ro
-
-    ports:
-      - "5000:5000"
-
+      - keytabs:/keytabs:ro
     depends_on:
       - kdc
-
-    networks:
-      - kerberos-network
 
   alice:
-    build:
-      context: ./alice
-    container_name: alice
+    build: ./app
     hostname: alice
     environment:
-      KRB5_CONFIG: /etc/krb5.conf
       KRB5CCNAME: FILE:/tmp/krb5cc_alice
-    volumes:
-      - ./bob/krb5.conf:/etc/krb5.conf:ro
     depends_on:
       - kdc
-    networks:
-      - kerberos-network
+      - bob
 
-networks:
-  kerberos-network:
-    driver: bridge
+volumes:
+  kdc-data:
+  keytabs:

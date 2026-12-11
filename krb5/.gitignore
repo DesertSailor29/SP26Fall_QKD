@@ -1,4 +1,5 @@
 .env
+# leftovers of the old bind-mount layout
 kdc/data/
 kdc/logs/
 bob/keytabs/
