@@ -1,0 +1,28 @@
+# Test additions on top of ../compose.yaml, used by run_tests.py under its own project name so
+# the containers and volumes of the manual walkthrough are not touched:
+# - shorter network timeouts, so a dropped message fails in seconds instead of 30 s
+# - the test scripts mounted at /tests
+# - a fourth container, eve, with no keytab and no tickets of her own
+services:
+  bob:
+    environment:
+      QKD_TIMEOUT: "8"
+    volumes:
+      - {type: bind, source: ./tests, target: /tests, read_only: true, bind: {create_host_path: false}}
+
+  alice:
+    environment:
+      QKD_TIMEOUT: "8"
+    volumes:
+      - {type: bind, source: ./tests, target: /tests, read_only: true, bind: {create_host_path: false}}
+
+  eve:
+    build: ./app
+    hostname: eve
+    environment:
+      KRB5CCNAME: FILE:/tmp/krb5cc_eve
+      QKD_TIMEOUT: "8"
+    volumes:
+      - {type: bind, source: ./tests, target: /tests, read_only: true, bind: {create_host_path: false}}
+    depends_on:
+      - bob

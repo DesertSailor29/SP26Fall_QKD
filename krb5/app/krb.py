@@ -6,12 +6,16 @@ on the wire can read it, nobody without the session key can change it.
 """
 
 import json
+import os
 import socket
 import struct
 
 import gssapi
 
 SERVICE = "bob/localhost@PROJECT.TEST"
+
+# Seconds to wait on the network before giving up (the tests set it lower).
+TIMEOUT = float(os.environ.get("QKD_TIMEOUT", "30"))
 
 
 class Rejected(Exception):
@@ -41,7 +45,7 @@ def _recv_exact(sock, n):
 
 def connect(address):
     host, port = address.rsplit(":", 1)
-    return socket.create_connection((host, int(port)), timeout=30)
+    return socket.create_connection((host, int(port)), timeout=TIMEOUT)
 
 
 # ---------------------------------------------------------------- handshake
@@ -52,12 +56,17 @@ def _service_name():
 
 def authenticate_to_bob(sock):
     """Alice: use her ticket (from kinit) to get a service ticket for Bob and prove who she is.
-    Mutual authentication: Bob must prove he holds the service key too."""
+    Mutual authentication: Bob must prove he holds the service key too.
+    Replay and sequence detection make verify_signature refuse a MIC that was already seen, that
+    arrives out of order or after a missing one. Without them, MIT krb5 accepts all three (see
+    tests/mic_check.py); Bob's side gets the same flags from Alice's request."""
     ctx = gssapi.SecurityContext(
         name=_service_name(),
         usage="initiate",
         flags=[gssapi.RequirementFlag.mutual_authentication,
-               gssapi.RequirementFlag.integrity],
+               gssapi.RequirementFlag.integrity,
+               gssapi.RequirementFlag.replay_detection,
+               gssapi.RequirementFlag.out_of_sequence_detection],
     )
     token = ctx.step()
     while True:

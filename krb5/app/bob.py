@@ -38,7 +38,7 @@ def session(sock, qserver):
           "(mutual authentication OK, every classical message now carries a MIC)")
 
     # 2. Quantum channel: receive the qubits
-    qserver.settimeout(30)
+    qserver.settimeout(krb.TIMEOUT)
     qsock, _ = qserver.accept()
     with qsock:
         qubits = json.loads(krb.recv_frame(qsock))
@@ -90,7 +90,7 @@ def main():
             sock, (host, _) = server.accept()
             print(f"\n=== Alice connected from {host} ===")
             with sock:
-                sock.settimeout(30)
+                sock.settimeout(krb.TIMEOUT)
                 try:
                     session(sock, qserver)
                 except gssapi.exceptions.GSSError as err:
