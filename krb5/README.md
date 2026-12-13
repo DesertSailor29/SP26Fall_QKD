@@ -6,7 +6,7 @@ does that authentication:
 - Alice proves who she is with a Kerberos ticket, and Bob proves who he is with his service key
   (mutual authentication).
 - Every classical message then carries a MIC: a checksum keyed with the Kerberos session key. A
-  changed message is rejected. The messages are signed, not encrypted.
+  changed, repeated or reordered message is rejected. The messages are signed, not encrypted.
 
 You set up Kerberos and start the BB84 run yourself, so every step is visible.
 
@@ -21,10 +21,15 @@ You set up Kerberos and start the BB84 run yourself, so every step is visible.
 | `app/alice.py` | Alice: connects to Bob, authenticates, sends qubits and runs the protocol. Started by you |
 | `app/bob.py` | Bob: listens from the start, on port 5000 (classical channel) and port 5001 ("quantum" link) |
 | `app/Dockerfile`, `app/krb5.conf` | The one image that Alice and Bob share |
+| `tests/` | The tests, with their own KDC in one throwaway container (see [Tests](#tests)) |
 
 The "quantum" link is a plain TCP connection that carries (bit, basis) pairs. It is not
 authenticated, because a real quantum channel cannot be either; BB84 detects tampering there
 through the error rate.
+
+Bob announces his bases first, and Alice answers with hers. The order matters: Alice's bases must
+stay secret until Bob has measured. Otherwise Eve could hold the pulses back, read the bases off the
+classical channel (it is signed, not secret), and measure every pulse without causing an error.
 
 ## What you need
 
@@ -160,6 +165,29 @@ docker compose down -v
 `docker compose up -d --build` starts again at step 1. Without `-v`, the principals and the keytab
 are kept, and after the containers start again you only need `kinit alice` (step 3).
 
+## Tests
+
+```bash
+docker build -t qkd-krb5-tests -f tests/Dockerfile .
+docker run --rm qkd-krb5-tests
+```
+
+The tests run `alice.py` and `bob.py` against a real MIT KDC inside one container. They do not touch
+the containers or volumes from the steps above, and they need no `.env`. The attacker is a proxy
+between Alice and Bob. `tests/test_protocol.py` covers:
+
+| Scenario | Expected result | Test |
+|---|---|---|
+| Normal run | QBER 0%, both sides have the same key | `test_normal_run_gives_both_the_same_key` |
+| Eve measures and resends every pulse | QBER about 25%, both sides abort | `test_intercept_resend_is_detected` |
+| Eve holds the pulses back and waits for the bases | She sees no bases in time, has to guess, and is detected | `test_eve_cannot_wait_for_the_bases` |
+| A classical message is changed | Bob rejects it | `test_changed_message_is_rejected_by_bob` |
+| Bob's ABORT is replaced by ACCEPT | Alice rejects it | `test_eve_cannot_turn_bobs_abort_into_accept` |
+| An old message is sent again with its valid MIC | Bob rejects it | `test_replayed_message_is_rejected` |
+| Alice has no ticket | Clear Kerberos error, no session | `test_no_ticket_no_session` |
+
+`tests/test_bb84.py` checks the BB84 functions on their own.
+
 ## If it fails
 
 | What you see | Why | Fix |
@@ -169,5 +197,5 @@ are kept, and after the containers start again you only need `kinit alice` (step
 | `kinit: Client 'alice@PROJECT.TEST' not found in Kerberos database` | `addprinc alice` not done, or the database was wiped with `down -v` | Do step 2 again |
 | Alice: `Network error: ... Name or service not known` or `Connection refused` | Bob is not running | `docker compose ps`, `docker compose logs bob` |
 | `Set KDC_MASTER_PASSWORD in .env` | No `.env` | Step 0 |
-| `ABORT: message rejected, MIC check failed` | A classical message was changed after it was signed | This is the protection working |
+| `ABORT: message rejected, MIC check failed` | A classical message was changed, repeated or reordered after it was signed | This is the protection working |
 | `Clock skew too great` | The clocks differ by more than 5 minutes | All containers use the host clock; fix the host's time |

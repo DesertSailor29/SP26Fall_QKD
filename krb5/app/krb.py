@@ -2,7 +2,8 @@
 
 Messages are JSON, sent as a length-prefixed frame followed by a second frame holding the MIC
 (a Kerberos checksum keyed with the session key). The message is signed, not encrypted: anyone
-on the wire can read it, nobody without the session key can change it.
+on the wire can read it, nobody without the session key can change it. The MIC also covers a
+sequence number, so an old message cannot be sent again.
 """
 
 import json
@@ -15,7 +16,7 @@ SERVICE = "bob/localhost@PROJECT.TEST"
 
 
 class Rejected(Exception):
-    """A classical message whose MIC did not verify."""
+    """A classical message whose MIC did not verify, or that was replayed or out of order."""
 
 
 # ---------------------------------------------------------------- raw frames
@@ -57,7 +58,10 @@ def authenticate_to_bob(sock):
         name=_service_name(),
         usage="initiate",
         flags=[gssapi.RequirementFlag.mutual_authentication,
-               gssapi.RequirementFlag.integrity],
+               gssapi.RequirementFlag.integrity,
+               # reject messages that are repeated, missing or out of order
+               gssapi.RequirementFlag.replay_detection,
+               gssapi.RequirementFlag.out_of_sequence_detection],
     )
     token = ctx.step()
     while True:

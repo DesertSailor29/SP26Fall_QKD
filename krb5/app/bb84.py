@@ -11,9 +11,11 @@ import random
 QBER_THRESHOLD = 0.11
 SAMPLE_FRACTION = 0.25
 
+_rng = random.SystemRandom()  # the operating system's secure generator, not a seeded one
+
 
 def random_bits(n):
-    return [random.randint(0, 1) for _ in range(n)]
+    return [_rng.randint(0, 1) for _ in range(n)]
 
 
 def alice_prepare(bits, bases):
@@ -26,7 +28,7 @@ def measure(qubit, basis):
     bit, prep_basis = qubit
     if basis == prep_basis:
         return bit
-    return random.randint(0, 1)
+    return _rng.randint(0, 1)
 
 
 def eve_intercept(qubits):
@@ -47,7 +49,7 @@ def sift(alice_bases, bob_bases, bits):
 def pick_sample(key_length, fraction=SAMPLE_FRACTION):
     """Alice picks which sifted positions to reveal publicly for the error estimate."""
     size = max(1, int(key_length * fraction))
-    return sorted(random.sample(range(key_length), size))
+    return sorted(_rng.sample(range(key_length), size))
 
 
 def qber(sample_idx, sample_bits, key):

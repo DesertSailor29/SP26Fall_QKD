@@ -37,9 +37,11 @@ def run(args):
             krb.send_frame(qsock, json.dumps(qubits).encode())
         print(f"Sent {len(qubits)} qubits over the quantum link to {args.quantum}")
 
-        # 4. Sifting: bases are announced publicly (signed), keep matching positions
-        krb.send(sock, ctx, {"bases": bases})
+        # 4. Sifting: bases are announced publicly (signed), keep matching positions.
+        # Bob goes first: his message proves that he has already measured. If Alice went first,
+        # Eve could hold the pulses back, read the bases and measure without causing errors.
         bob_bases = krb.recv(sock, ctx)["bases"]
+        krb.send(sock, ctx, {"bases": bases})
         key = bb84.sift(bases, bob_bases, bits)
         bb84.show("Bob bases", bob_bases)
         bb84.show("Alice sifted", key)

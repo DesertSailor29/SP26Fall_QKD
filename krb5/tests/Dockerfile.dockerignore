@@ -1,0 +1,5 @@
+# Only the code goes into the test image, never .env or keytabs.
+*
+!app
+!tests
+**/__pycache__

@@ -50,9 +50,10 @@ def session(sock, qserver):
     bb84.show("Bob bases", bases)
     bb84.show("Bob bits", bits)
 
-    # 4. Sifting: exchange bases (signed), keep matching positions
-    alice_bases = krb.recv(sock, ctx)["bases"]
+    # 4. Sifting: exchange bases (signed), keep matching positions. Bob goes first, so that
+    # Alice only announces hers once the pulses are measured (see alice.py)
     krb.send(sock, ctx, {"bases": bases})
+    alice_bases = krb.recv(sock, ctx)["bases"]
     key = bb84.sift(alice_bases, bases, bits)
     bb84.show("Alice bases", alice_bases)
     bb84.show("Bob sifted", key)
