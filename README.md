@@ -55,7 +55,8 @@ each mode matter.
 
 ## Requirements
 
-- **Docker** with the compose plugin, for anything that runs in containers (`run.sh`, `bench.sh`)
+- **Docker** with the compose plugin, for anything that runs in containers (`run.sh`, `bench.sh`,
+  `bench.cmd`)
 - **Python 3.12+** on the host. The Docker scripts need no packages. The commands under
   [Without Docker](#without-docker) need the packages below.
 
@@ -270,6 +271,37 @@ Options of `sweep` and `run`:
 | `--batch` | date-time | Output folder under `results/` |
 | `--timeout` | `900` | Seconds per run |
 | `--keep` | off | Leave the containers running afterwards |
+
+### On Windows (`bench.cmd`)
+
+`bench.cmd` takes the same commands and options as `bench.sh`. Run it in a Command Prompt or
+PowerShell from the repository folder. It needs Docker Desktop (running, with Linux containers) and
+Python 3.12+ from [python.org](https://www.python.org/downloads/).
+
+`--pairs` sets the scale. N pairs are 2N participants, each in its own container, plus one KDC in
+Kerberos mode. One size:
+
+```bat
+.\bench.cmd run --mode kerberos --pairs 8 --repeats 5
+```
+
+Every mode at a growing number of participants (2, 4, 8, 16, 32):
+
+```bat
+.\bench.cmd sweep --modes none,psk,kerberos,kerberos-wrap --pairs 1,2,4,8,16 --repeats 5 --batch win
+```
+
+The figures of that sweep (the first command is needed once):
+
+```bat
+py -m pip install matplotlib
+.\bench.cmd plot results\win
+```
+
+Docker Desktop runs the containers in a virtual machine, which by default gets only part of the
+PC's memory. Check that it has enough for the largest N (about 80 MiB per pair; see
+[Sizing](docs/BENCHMARK.md#the-measurement-campaign)). Do not mix Windows and Linux results in one
+comparison: the virtual machine changes the timings.
 
 ## Without Docker
 

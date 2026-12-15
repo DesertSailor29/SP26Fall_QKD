@@ -28,6 +28,12 @@ REALM = "PROJECT.TEST"
 MODES = ("none", "psk", "kerberos")
 
 
+def _host_id(name: str) -> int:
+    """os.getuid() / os.getgid(), so that the files the containers write belong to the host user.
+    Windows has neither; Docker Desktop lets any container user write to a bind mount there."""
+    return getattr(os, name, lambda: 1000)()
+
+
 @dataclass
 class RunSpec:
     mode: str
@@ -45,8 +51,8 @@ class RunSpec:
     repeat: int = 0
     realm: str = REALM
     extra_party_args: list[str] = field(default_factory=list)
-    uid: int = field(default_factory=os.getuid)
-    gid: int = field(default_factory=os.getgid)
+    uid: int = field(default_factory=lambda: _host_id("getuid"))
+    gid: int = field(default_factory=lambda: _host_id("getgid"))
 
     def __post_init__(self) -> None:
         if self.mode not in MODES:

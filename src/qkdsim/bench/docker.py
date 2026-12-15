@@ -16,7 +16,10 @@ class DockerError(RuntimeError):
 
 def run(cmd: list[str], *, input: bytes | None = None, timeout: float | None = None,
         check: bool = True) -> subprocess.CompletedProcess[bytes]:
-    proc = subprocess.run(cmd, input=input, capture_output=True, timeout=timeout)
+    try:
+        proc = subprocess.run(cmd, input=input, capture_output=True, timeout=timeout)
+    except FileNotFoundError:
+        raise DockerError(f"{cmd[0]} not found: is Docker installed and on the PATH?") from None
     if check and proc.returncode != 0:
         raise DockerError(f"{' '.join(cmd[:4])} ... failed ({proc.returncode}):\n"
                           f"{proc.stderr.decode(errors='replace')[-2000:]}")

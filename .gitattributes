@@ -1,0 +1,5 @@
+# These run or are read inside Linux containers: no CRLF, also not in a Windows checkout.
+*.sh text eol=lf
+krb5/** text eol=lf
+# cmd.exe wants CRLF.
+*.cmd text eol=crlf

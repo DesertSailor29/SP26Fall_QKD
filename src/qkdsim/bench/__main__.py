@@ -19,8 +19,9 @@ from qkdsim.bench.runner import batch_dir, make_run_id, parse_mode, run_once
 DEFAULT_ERROR_RATE = 0.02   # = qkdsim.party.DEFAULT_ERROR_RATE (party imports numpy; this not)
 
 
-def _ints(text: str) -> list[int]:
-    return [int(x) for x in text.split(",") if x.strip()]
+def _items(values: list[str]) -> list[str]:
+    """Split on commas and spaces: PowerShell turns `1,2,4` into the three arguments `1 2 4`."""
+    return [x.strip() for v in values for x in v.split(",") if x.strip()]
 
 
 def _add_run_args(p: argparse.ArgumentParser) -> None:
@@ -140,8 +141,10 @@ def main(argv: list[str] | None = None) -> int:
     _add_run_args(r)
 
     s = sub.add_parser("sweep", help="every mode x every number of pairs, repeated")
-    s.add_argument("--modes", default="none,psk,kerberos", help="comma-separated modes")
-    s.add_argument("--pairs", default="1,2,4,8,16", help="comma-separated numbers of pairs")
+    s.add_argument("--modes", nargs="+", default=["none,psk,kerberos"],
+                   help="comma-separated modes")
+    s.add_argument("--pairs", nargs="+", default=["1,2,4,8,16"],
+                   help="comma-separated numbers of pairs (2 parties each)")
     _add_run_args(s)
 
     sm = sub.add_parser("summarize", help="rebuild parties.csv and runs.csv of a batch")
@@ -164,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "run":
         return _campaign([args.mode], [args.pairs], args)
     if args.cmd == "sweep":
-        return _campaign(args.modes.split(","), _ints(args.pairs), args)
+        return _campaign(_items(args.modes), [int(n) for n in _items(args.pairs)], args)
     if args.cmd == "summarize":
         parties, runs = summary.summarize(args.batch)
         print(f"wrote {parties} and {runs}")
@@ -178,4 +181,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except DockerError as e:   # the image build: Docker missing or not running
+        sys.exit(f"error: {e}")

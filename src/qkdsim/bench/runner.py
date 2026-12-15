@@ -14,6 +14,7 @@ import json
 import os
 import secrets
 import subprocess
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -63,8 +64,20 @@ def _wait_ready(spec: RunSpec, compose: Compose, timeout: float) -> None:
         time.sleep(0.05)
 
 
-def _write_start(spec: RunSpec) -> int:
-    t0 = time.time_ns() + LEAD_NS
+def _clock_skew_ns(compose: Compose, service: str) -> int:
+    """Container clock minus host clock. On Linux it is the same clock. Docker Desktop (Windows,
+    macOS) runs the containers in a VM whose clock can be off from the host's, and T0 has to be
+    in the containers' time. Accurate to about half the duration of one `docker compose exec`,
+    which only moves the lead before T0, not the times the parties measure from it."""
+    if sys.platform.startswith("linux"):
+        return 0
+    before = time.time_ns()
+    there = int(compose.exec(service, "date", "+%s%N"))
+    return there - (before + time.time_ns()) // 2
+
+
+def _write_start(spec: RunSpec, skew_ns: int = 0) -> int:
+    t0 = time.time_ns() + skew_ns + LEAD_NS
     tmp = spec.run_dir / "control" / "start.tmp"
     tmp.write_text(str(t0))
     tmp.replace(spec.run_dir / "control" / "start")   # atomic: nobody reads half a number
@@ -112,10 +125,11 @@ def run_once(spec: RunSpec, *, timeout: float = 900, keep: bool = False,
         meta["startup_s"] = round(time.monotonic() - t, 3)
 
         kdc_before = provision.kdc_stats(compose) if spec.mode == "kerberos" else {}
-        meta["t0_ns"] = _write_start(spec)
+        meta["clock_skew_ns"] = skew = _clock_skew_ns(compose, spec.parties()[0])
+        meta["t0_ns"] = _write_start(spec, skew)
         log(f"  {spec.run_id}: {len(spec.parties())} parties ready, started")
         codes = _wait_exit(compose, spec.parties(), timeout)
-        meta["wall_s"] = round((time.time_ns() - meta["t0_ns"]) / 1e9, 3)
+        meta["wall_s"] = round((time.time_ns() + skew - meta["t0_ns"]) / 1e9, 3)
         meta["exit_codes"] = codes
         meta["failed_parties"] = sorted(n for n, c in codes.items() if c != 0)
         if spec.mode == "kerberos":

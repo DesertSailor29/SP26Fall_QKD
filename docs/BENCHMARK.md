@@ -30,6 +30,9 @@ Python packages; `plot` needs matplotlib (`pip install matplotlib`, or `pip inst
 ./bench.sh summarize results/<batch>          # rebuild the CSVs (done after every run anyway)
 ```
 
+On Windows use `bench.cmd` instead of `./bench.sh`, with the same options (see the
+[README](../README.md#on-windows-benchcmd)).
+
 The first call builds two images, `qkdsim-party` and `qkdsim-kdc`. That takes about a minute; later
 calls reuse them.
 
@@ -63,7 +66,9 @@ slow drift of the machine (thermal throttling, background jobs) spreads evenly o
 2. All party containers start. Bobs listen; Alices load everything and wait.
 3. When every party has reported ready, the host writes a start time **T0** (now + 1 s). Every Alice
    starts at T0. All containers share the host's clock, so times measured from T0 are comparable
-   across parties.
+   across parties. With Docker Desktop (Windows, macOS) the containers' clock is the one of its
+   virtual machine, so the host first reads that clock and gives T0 in it (`clock_skew_ns` in
+   `run.json`).
 4. Each Alice:
    1. Kerberos only: AS exchange (TGT from her keytab).
    2. TCP connect to her Bob.

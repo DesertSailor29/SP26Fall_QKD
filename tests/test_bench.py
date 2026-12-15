@@ -5,8 +5,9 @@ import json
 
 import pytest
 
+from qkdsim.bench import __main__ as cli
 from qkdsim.bench import compose as gen
-from qkdsim.bench import summary
+from qkdsim.bench import runner, summary
 from qkdsim.bench.compose import RunSpec
 from qkdsim.bench.plot import mean_ci95, series
 from qkdsim.bench.runner import parse_mode
@@ -85,6 +86,40 @@ def test_parse_mode(token, expected):
 def test_parse_mode_rejects(token):
     with pytest.raises(ValueError):
         parse_mode(token)
+
+
+# --- Windows / Docker Desktop -------------------------------------------------------------------
+
+def test_spec_without_posix_user_ids(tmp_path, monkeypatch):
+    monkeypatch.delattr(gen.os, "getuid")
+    monkeypatch.delattr(gen.os, "getgid")
+    assert gen.build(spec(tmp_path))["services"]["bob1"]["user"] == "1000:1000"
+
+
+@pytest.mark.parametrize("argv", [["--modes", "none,psk", "--pairs", "1,2,4"],
+                                  ["--modes", "none", "psk", "--pairs", "1", "2", "4"]])
+def test_sweep_lists_with_commas_or_split_by_powershell(argv, monkeypatch):
+    seen = []
+    monkeypatch.setattr(cli, "_campaign", lambda modes, pairs, args: seen.append((modes, pairs)))
+    cli.main(["sweep", *argv])
+    assert seen == [(["none", "psk"], [1, 2, 4])]
+
+
+def test_start_time_is_in_the_containers_clock(tmp_path, monkeypatch):
+    class FakeCompose:   # a VM whose clock is an hour ahead
+        def exec(self, service, *cmd):
+            return str(runner.time.time_ns() + 3600 * 10**9).encode() + b"\n"
+
+    monkeypatch.setattr(runner.sys, "platform", "linux")
+    assert runner._clock_skew_ns(FakeCompose(), "alice1") == 0
+    monkeypatch.setattr(runner.sys, "platform", "win32")
+    skew = runner._clock_skew_ns(FakeCompose(), "alice1")
+    assert skew == pytest.approx(3600 * 10**9, abs=10**9)
+    s = spec(tmp_path)
+    s.dirs()
+    t0 = runner._write_start(s, skew)
+    assert t0 - runner.time.time_ns() == pytest.approx(3601 * 10**9, abs=10**9)
+    assert (tmp_path / "control" / "start").read_text() == str(t0)
 
 
 # --- summary -----------------------------------------------------------------------------------
