@@ -10,7 +10,9 @@ RUN apt-get update && apt-get install -y \
 
 COPY entrypoint.sh /entrypoint.sh
 
-RUN chmod +x /entrypoint.sh
+# A Windows checkout can have CRLF line endings, and then the kernel looks for "/bin/bash\r":
+# "exec /entrypoint.sh: no such file or directory".
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
 EXPOSE 88/tcp 88/udp 749/tcp
 
