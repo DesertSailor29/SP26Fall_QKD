@@ -1,4 +1,10 @@
-"""Pre-shared key authentication with HMAC-SHA256."""
+"""Pre-shared key authentication with HMAC-SHA256.
+
+The key is the same in every session and the message counter starts at zero each time, so a tag
+alone does not show which session a message belongs to. Each side therefore sends a fresh random
+number (nonce) when a session starts, and both nonces go into every tag. Without them, Eve could
+record one session and later play Bob to Alice with his old messages (tests/test_psk_replay.py).
+"""
 
 from __future__ import annotations
 
@@ -8,10 +14,11 @@ import secrets
 import struct
 from collections.abc import Mapping
 
-from qkdsim.interfaces import AuthError, Channel
+from qkdsim.interfaces import AuthError, Channel, ChannelError
 
 KEY_BYTES = 32
 TAG_BYTES = 32
+NONCE_BYTES = 16
 _COUNTER = struct.Struct(">Q")
 
 
@@ -25,12 +32,16 @@ def _label(name: str) -> bytes:
 
 
 class PSKSession:
-    """Wire format: counter (8 bytes) | message | tag (32 bytes)."""
+    """Wire format: counter (8 bytes) | message | tag (32 bytes). The tag covers sender, receiver,
+    both nonces of the session, the counter and the message."""
 
-    def __init__(self, local: str, peer: str, key: bytes) -> None:
+    def __init__(self, local: str, peer: str, key: bytes, local_nonce: bytes,
+                 peer_nonce: bytes) -> None:
         self._key = key
-        self._out_prefix = _label(local) + _label(peer)
-        self._in_prefix = _label(peer) + _label(local)
+        # The same order on both sides, whoever is "local".
+        nonces = local_nonce + peer_nonce if local < peer else peer_nonce + local_nonce
+        self._out_prefix = _label(local) + _label(peer) + nonces
+        self._in_prefix = _label(peer) + _label(local) + nonces
         self._send_counter = 0
         self._recv_counter = 0
         self._closed = False
@@ -92,7 +103,17 @@ class PSKAuthenticator:
         key = self._keys.get(_pair(local, peer))
         if key is None:
             raise AuthError(f"no pre-shared key for {local!r} and {peer!r}")
-        return PSKSession(local, peer, key)
+        # Both sides send first and then receive. The nonces are public and need no tag: if Eve
+        # changes one, the two sides compute different tags and the first message is rejected.
+        nonce = secrets.token_bytes(NONCE_BYTES)
+        try:
+            via.send(nonce)
+            peer_nonce = via.recv()
+        except ChannelError as e:
+            raise AuthError(f"nonce exchange with {peer} broke off: {e}") from e
+        if len(peer_nonce) != NONCE_BYTES:
+            raise AuthError(f"{peer} sent a nonce of {len(peer_nonce)} bytes")
+        return PSKSession(local, peer, key, nonce, peer_nonce)
 
     def storage_bytes(self, node_id: str) -> int:
         return sum(len(k) for pair, k in self._keys.items() if node_id in pair)

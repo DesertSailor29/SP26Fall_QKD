@@ -120,8 +120,8 @@ class Authenticator(Protocol):
 
     def establish(self, local: str, peer: str, via: Channel) -> Session:
         """Set up a session with `peer`. `via` is an UNAUTHENTICATED channel the handshake may use
-        (Kerberos needs it to reach the KDC and the peer; PSK ignores it). Raise AuthError if the
-        pair cannot be authenticated."""
+        (Kerberos exchanges its tokens with the peer over it, PSK one nonce each way). Raise
+        AuthError if the pair cannot be authenticated."""
         ...
 
     def storage_bytes(self, node_id: str) -> int:

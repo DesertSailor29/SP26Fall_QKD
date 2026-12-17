@@ -4,6 +4,7 @@ KDC)."""
 
 import socket
 import threading
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -93,6 +94,13 @@ def test_connect_gives_up_eventually():
             net.connect(f"127.0.0.1:{port}", wait=0.2)
 
 
+def _establish(auth, a, b, raw_a, raw_b):
+    """Both sides at once: a handshake may need an answer from the other side."""
+    with ThreadPoolExecutor(1) as pool:
+        other = pool.submit(auth.establish, b, a, raw_b)
+        return auth.establish(a, b, raw_a), other.result()
+
+
 # --- metering ----------------------------------------------------------------------------------
 
 def test_metered_channel_counts_per_phase_and_round_trips():
@@ -123,8 +131,7 @@ def test_metered_session_adds_up_overhead():
     auth = PSKAuthenticator()
     auth.enroll("a")
     auth.enroll("b")
-    sa = MeteredSession(auth.establish("a", "b", None))
-    sb = MeteredSession(auth.establish("b", "a", None))
+    sa, sb = (MeteredSession(s) for s in _establish(auth, "a", "b", *channel_pair(timeout=2)))
     for _ in range(3):
         sb.unprotect(sa.protect(b"hello"))
     assert sa.calls == sb.calls == 3
@@ -154,9 +161,9 @@ def _psk():
 @pytest.fixture(params=[_none, _psk], ids=["none", "psk"])
 def stack(request):
     auth = request.param()
-    raw_a, raw_b = channel_pair()
-    alice = AuthenticatedChannel(raw_a, auth.establish("alice1", "bob1", raw_a))
-    bob = AuthenticatedChannel(raw_b, auth.establish("bob1", "alice1", raw_b))
+    raw_a, raw_b = channel_pair(timeout=2)
+    sa, sb = _establish(auth, "alice1", "bob1", raw_a, raw_b)
+    alice, bob = AuthenticatedChannel(raw_a, sa), AuthenticatedChannel(raw_b, sb)
     return auth, alice, bob, raw_b
 
 

@@ -76,7 +76,7 @@ Modes (`--mode`, or a comma-separated list with `--modes`):
 | Mode | Variant name | What protects each classical message |
 | --- | --- | --- |
 | `none` | `none` | Nothing. This is the baseline: every other mode's cost is its difference from this one. |
-| `psk` | `psk-hmac` | HMAC-SHA256 with a 32-byte key pre-shared per pair, plus a counter |
+| `psk` | `psk-hmac` | HMAC-SHA256 with a 32-byte key pre-shared per pair, plus a counter and one nonce from each side per session |
 | `kerberos` (= `kerberos-mic`) | `kerberos-mic` | MIT Kerberos through GSSAPI: a MIC (integrity tag), with GSSAPI sequence numbers |
 | `kerberos-wrap` | `kerberos-wrap` | The same, but every message is also encrypted (GSSAPI wrap) |
 
@@ -180,7 +180,7 @@ which is single-threaded. Waiting for the peer or the KDC counts as wall time, n
 | `t_start_ns` | When this session started, relative to T0 |
 | `as_wall_ns`, `as_cpu_ns` | Kerberos AS exchange: Alice gets her TGT (round 0 only) |
 | `connect_wall_ns` | Alice's TCP connect to Bob |
-| `handshake_wall_ns`, `handshake_cpu_ns` | `Authenticator.establish`. Zero work for none/PSK. Kerberos: TGS + AP (Alice), AP (Bob). |
+| `handshake_wall_ns`, `handshake_cpu_ns` | `Authenticator.establish`. No work for none. PSK: one nonce each way. Kerberos: TGS + AP (Alice), AP (Bob). |
 | `tgs_wall_ns` | Alice, Kerberos: first GSSAPI step = TGS exchange with the KDC + building the AP-REQ. Tiny in later rounds (ticket cached). |
 | `ready_ns` | **T0 → this pair is authenticated** (Alice: AS + connect + handshake, plus any queueing) |
 | `session_ready_ns`, `session_end_ns` | **Time to authenticated** and **time to key** of this session. Round 0: from T0, including the Kerberos login. Later rounds: from the start of that session, while `ready_ns` and `end_ns` would include the rounds before it. |
@@ -291,8 +291,12 @@ For the report:
 - **Round 0 vs later rounds.**
   - Round 0 is a cold first contact: AS + TGS + AP.
   - Later rounds show the per-session cost once tickets are cached: AP only, no KDC request.
-  - PSK has no setup in either case. Its cost is the key that has to be distributed beforehand,
-    which the storage scenario measures (question A), not these timings.
+  - PSK does the same in every round: Alice and Bob exchange one 16-byte nonce each, without any
+    third party. Its main cost is the key that has to be distributed beforehand, which the storage
+    scenario measures (question A), not these timings.
+- **PSK batches from before the nonces are not comparable with later ones.** Until 2026-12-17 PSK
+  had no handshake, and a recorded session could be replayed to Alice (`tests/test_psk_replay.py`).
+  Its time to authenticated was therefore lower. Batches made before that keep their old numbers.
 - **The KDC's listen queue is 128, not MIT's default of 5** (docs/SIMPLIFICATIONS.md #22). With 5,
   from about 16 simultaneous pairs on, some Alices wait ~1 s for their TGT (a dropped TCP connection,
   then libkrb5's 1 s fallback to UDP). To show that for the report, set `kdc_tcp_listen_backlog = 5`

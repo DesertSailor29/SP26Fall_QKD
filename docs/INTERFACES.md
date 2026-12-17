@@ -66,7 +66,7 @@ class Session(Protocol):
 ```
 
 - `establish` is the pair setup (for Kerberos, the TGS + AP exchange). `via` is an **unauthenticated**
-  channel the handshake may use. PSK ignores it.
+  channel the handshake may use. PSK sends one 16-byte random nonce each way over it.
 - A `Session` is for one local node and one peer, and keeps its own state: message counters, the
   one-time-pad position, the replay cache. **Direction is an internal detail.** Callers only protect
   outgoing and unprotect incoming messages.

@@ -59,7 +59,8 @@ METRICS = (
            _sum("alice_session_end_ns_max"), "ms", MS, main=False),
     Metric("wire", "All classical bytes per session", _sum(*_WIRE), "KiB", KIB, main=False),
 )
-# No PSK counterpart exists for these, so they are extra cost and get no ratio.
+# The KDC has no PSK counterpart, so its load is extra cost and gets no ratio. The PSK handshake is
+# just one nonce each way; it counts in "All classical bytes per session".
 KDC = (
     ("kdc_cpu", "KDC CPU per run", _sum("kdc_cpu_ns"), "ms", MS),
     ("kdc_cpu_request", "KDC CPU per request", _ratio(("kdc_cpu_ns",),

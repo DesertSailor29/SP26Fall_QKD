@@ -66,7 +66,9 @@ def test_psk_mode_agrees_and_adds_tags():
     plain, tagged = run_bb84(1000, seed=5), run_bb84(1000, seed=5, auth=auth)
     assert tagged.keys_match and not tagged.aborted
     assert np.array_equal(plain.alice_key, tagged.alice_key)   # auth does not change the key
-    overhead = [t.size - p.size for p, t in zip(plain.transcript, tagged.transcript, strict=True)]
+    nonces, messages = tagged.transcript[:2], tagged.transcript[2:]
+    assert [(e.phase, len(e.raw)) for e in nonces] == [("handshake", 16)] * 2   # one each way
+    overhead = [t.size - p.size for p, t in zip(plain.transcript, messages, strict=True)]
     assert overhead == [8 + 32] * len(plain.transcript)   # counter + HMAC-SHA256 tag per message
 
 
