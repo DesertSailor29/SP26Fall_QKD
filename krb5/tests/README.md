@@ -5,7 +5,7 @@ These tests attack the demo and record what happens, so the security analysis ca
 table in the report.
 
 ```bash
-python3 tests/run_tests.py                 # everything, about 4 minutes
+python3 tests/run_tests.py                 # everything, about 3 minutes
 python3 tests/run_tests.py mitm drop       # only some groups
 python3 tests/run_tests.py --keep          # leave the containers running afterwards
 ```
@@ -17,7 +17,7 @@ the results go to `tests/results/`.
 
 | Group | Threats | What it does |
 |---|---|---|
-| `config` | I1, T4, T7 | Checks that the keytab and the credential cache are mode 600, that MIT krb5 is 1.21.3 or later, that tickets and keytab use AES, and that a ticket request with only RC4/3DES is refused |
+| `config` | I1, T4, T7 | Checks that the keytab and the credential cache are mode 600, that MIT krb5 is 1.21.3 or later, that tickets and keytab use AES, that a ticket request with only RC4/3DES is refused, and that the KDC requires pre-authentication |
 | `mic` | T1, T2 | `mic_check.py` runs both ends of a GSSAPI context in one process and checks what the MIC alone rejects: changed data or MIC, replay, a missing message, reordering, reflection, a MIC from another session. Once with the flags `krb.py` used before, once with the flags it uses now |
 | `mitm` | T1, T2 | `eve_proxy.py` sits between Alice and Bob on the classical channel (Alice connects to `eve:5000`). It flips a bit in the data or the MIC, changes the length prefix, replays a message or sends it back to its sender |
 | `drop` | T3 | Eve drops one late message and the test records what each side ends with |
@@ -29,7 +29,14 @@ the results go to `tests/results/`.
 folder at `/tests` and sets `QKD_TIMEOUT=8`, so a dropped message fails after 8 seconds and not
 30.
 
-## What the tests found (2026-12-13)
+The other files here, `test_bb84.py` and `test_protocol.py`, are the protocol tests. They run in their
+own container, see "Tests" in [`../README.md`](../README.md).
+
+## What the tests found
+
+There are two full runs in `results/`. On 2026-12-13, Alice still announced her bases first. On
+2026-12-17 the tests ran again on the corrected code, in which Bob announces first. All findings
+below are the same in both runs. The second run also has two new checks for pre-authentication.
 
 - **Replay, reordering and missing messages were not detected by the MIC.** `krb.py` asked
   GSSAPI only for mutual authentication and integrity, and MIT krb5 then turns the sequence

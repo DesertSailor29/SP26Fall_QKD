@@ -27,12 +27,24 @@ def keytab_path():
     return os.environ.get("KRB5_KTNAME", "/etc/krb5.keytab").removeprefix("FILE:")
 
 
+def hang_up_waiting(qserver):
+    """Close quantum connections left over from an earlier session that failed. Alice only opens
+    hers after the handshake, so nothing that is waiting before it belongs to this session."""
+    qserver.settimeout(0)
+    try:
+        while True:
+            qserver.accept()[0].close()
+    except BlockingIOError:
+        pass
+
+
 def session(sock, qserver):
     # 1. Classical channel: check Alice's Kerberos ticket
     if not os.path.exists(keytab_path()):
         print(f"No keytab at {keytab_path()} yet: cannot authenticate. "
               "Create bob's principal and keytab with kadmin.local first.")
         return
+    hang_up_waiting(qserver)
     ctx = krb.accept_alice(sock, krb.bob_credentials())
     print(f"Kerberos: authenticated {ctx.initiator_name} as {ctx.target_name} "
           "(mutual authentication OK, every classical message now carries a MIC)")
@@ -41,7 +53,8 @@ def session(sock, qserver):
     qserver.settimeout(krb.TIMEOUT)
     qsock, _ = qserver.accept()
     with qsock:
-        qubits = json.loads(krb.recv_frame(qsock))
+        qsock.settimeout(krb.TIMEOUT)
+        qubits = bb84.check_qubits(json.loads(krb.recv_frame(qsock)))
     print(f"Received {len(qubits)} qubits over the quantum link")
 
     # 3. Bob picks random bases and measures
@@ -100,7 +113,7 @@ def main():
                     print(f"ABORT: {err}")
                 except OSError as err:
                     print(f"Session failed: {err}")
-                except (ValueError, KeyError) as err:
+                except Exception as err:  # whatever was sent, Bob must stay up for the next one
                     print(f"Session failed, unexpected message: {err!r}")
             print("=== session over, listening again ===")
 

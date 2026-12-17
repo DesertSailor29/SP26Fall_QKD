@@ -89,6 +89,8 @@ def main():
         print(f"ABORT: {err}")
     except OSError as err:
         print(f"Network error: {err}. Check Bob's side: `docker compose logs bob`")
+    except (ValueError, KeyError) as err:  # e.g. Bob did not receive as many pulses as she sent
+        print(f"Session failed, unexpected message: {err!r}")
     return 1
 
 

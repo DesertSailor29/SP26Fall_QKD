@@ -21,7 +21,7 @@ You set up Kerberos and start the BB84 run yourself, so every step is visible.
 | `app/alice.py` | Alice: connects to Bob, authenticates, sends qubits and runs the protocol. Started by you |
 | `app/bob.py` | Bob: listens from the start, on port 5000 (classical channel) and port 5001 ("quantum" link) |
 | `app/Dockerfile`, `app/krb5.conf` | The one image that Alice and Bob share |
-| `tests/` | The protocol tests, with their own KDC in one throwaway container (see [Tests](#tests)), and the security tests, where Eve attacks the real containers (see [`tests/README.md`](tests/README.md)) |
+| `tests/` | The protocol tests, with their own KDC in one throwaway container, and the security tests, where Eve attacks the real containers (see [Tests](#tests)) |
 
 The "quantum" link is a plain TCP connection that carries (bit, basis) pairs. It is not
 authenticated, because a real quantum channel cannot be either; BB84 detects tampering there
@@ -77,10 +77,16 @@ listprincs
 quit
 ```
 
-- `addprinc alice` creates Alice's user principal. You choose her password.
+- `addprinc alice` creates Alice's user principal. You choose her password. Take a long random one:
+  whoever records a login can try to guess the password offline.
 - `addprinc -randkey bob/localhost` creates Bob's service principal, with a random key nobody types.
 - `ktadd` writes Bob's key into the keytab in the shared `keytabs` volume, where Bob reads it.
 - `listprincs` should list `alice@PROJECT.TEST` and `bob/localhost@PROJECT.TEST`.
+
+The KDC requires pre-authentication for every principal created here (`default_principal_flags` in
+`kdc/config/kdc.conf`): Alice has to prove that she knows her password before the KDC sends anything
+encrypted with it. An Alice from before this setting was added keeps her old flags. For her, run
+`modprinc +requires_preauth alice` once, or start over (step 5).
 
 ## Step 3: log in as Alice
 
@@ -167,6 +173,8 @@ are kept, and after the containers start again you only need `kinit alice` (step
 
 ## Tests
 
+There are two sets. The protocol tests take about 15 seconds:
+
 ```bash
 docker build -t qkd-krb5-tests -f tests/Dockerfile .
 docker run --rm qkd-krb5-tests
@@ -185,8 +193,19 @@ between Alice and Bob. `tests/test_protocol.py` covers:
 | Bob's ABORT is replaced by ACCEPT | Alice rejects it | `test_eve_cannot_turn_bobs_abort_into_accept` |
 | An old message is sent again with its valid MIC | Bob rejects it | `test_replayed_message_is_rejected` |
 | Alice has no ticket | Clear Kerberos error, no session | `test_no_ticket_no_session` |
+| Bob gets nonsense, a huge frame, too few pulses or nothing on the quantum link | Only that session fails, the next one works | `test_bad_pulses_end_only_that_session` |
+| A huge frame arrives before the login | Bob hangs up at once, the next session works | `test_huge_frame_before_the_login_is_refused` |
+| A session fails while Alice's pulses are still waiting | Bob does not use them in the next session | `test_pulses_of_a_failed_session_are_not_used_in_the_next` |
 
 `tests/test_bb84.py` checks the BB84 functions on their own.
+
+The security tests attack the real containers: Eve changes, replays and drops messages, steals a
+ticket, stops the KDC and shifts a clock. They take about 3 minutes and need Python on the host. See
+[`tests/README.md`](tests/README.md).
+
+```bash
+python3 tests/run_tests.py
+```
 
 ## If it fails
 
@@ -198,4 +217,5 @@ between Alice and Bob. `tests/test_protocol.py` covers:
 | Alice: `Network error: ... Name or service not known` or `Connection refused` | Bob is not running | `docker compose ps`, `docker compose logs bob` |
 | `Set KDC_MASTER_PASSWORD in .env` | No `.env` | Step 0 |
 | `ABORT: message rejected, MIC check failed` | A classical message was changed, repeated or reordered after it was signed | This is the protection working |
+| Bob: `the other side announced ... bytes, the limit is ...` | Someone sent a frame that is too big, or `-n` is above about 2 million | This is the protection working; use a smaller `-n` |
 | `Clock skew too great` | The clocks differ by more than 5 minutes | All containers use the host clock; fix the host's time |

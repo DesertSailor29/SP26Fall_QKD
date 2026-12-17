@@ -23,6 +23,15 @@ def alice_prepare(bits, bases):
     return list(zip(bits, bases, strict=True))
 
 
+def check_qubits(qubits):
+    """The quantum link is not authenticated, so Bob may receive anything on it."""
+    if not isinstance(qubits, list) or not qubits:
+        raise ValueError("no list of qubits on the quantum link")
+    if not all(q in ([0, 0], [0, 1], [1, 0], [1, 1]) for q in qubits):
+        raise ValueError("something on the quantum link is not a (bit, basis) pair")
+    return qubits
+
+
 def measure(qubit, basis):
     """Measure one qubit in a basis. Wrong basis = coin flip."""
     bit, prep_basis = qubit

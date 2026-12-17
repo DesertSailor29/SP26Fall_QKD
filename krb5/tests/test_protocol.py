@@ -8,6 +8,7 @@ import json
 import os
 import shutil
 import socket
+import struct
 import subprocess
 import sys
 import threading
@@ -62,6 +63,7 @@ def realm(tmp_path_factory):
     PROJECT.TEST = {{
         database_name = {d}/principal
         key_stash_file = {d}/stash
+        default_principal_flags = +preauth
     }}
 """)
     env = os.environ | {
@@ -70,6 +72,7 @@ def realm(tmp_path_factory):
         "KRB5_KTNAME": f"FILE:{d}/bob.keytab",
         "KRB5CCNAME": f"FILE:{d}/ccache",
         "PYTHONUNBUFFERED": "1",
+        "QKD_TIMEOUT": "6",
     }
 
     def sh(*cmd, **kwargs):
@@ -163,7 +166,7 @@ def classical_mitm(to_bob=None, to_alice=None):
 
 @contextmanager
 def quantum_mitm(attack):
-    """Catch the pulses, deliver attack(pulses) to Bob."""
+    """Catch the pulses, deliver attack(pulses) to Bob: a list of pulses, or raw bytes."""
 
     def serve():
         alice_side, _ = server.accept()
@@ -171,7 +174,11 @@ def quantum_mitm(attack):
             pulses = json.loads(krb.recv_frame(alice_side))
         pulses = attack(pulses)
         with socket.create_connection(QUANTUM) as bob_side:
-            krb.send_frame(bob_side, json.dumps(pulses).encode())
+            if isinstance(pulses, bytes):
+                bob_side.sendall(pulses)
+                bob_side.recv(1)  # hold the line until Bob hangs up
+            else:
+                krb.send_frame(bob_side, json.dumps(pulses).encode())
 
     with socket.create_server(("127.0.0.1", 0)) as server:
         threading.Thread(target=serve, daemon=True).start()
@@ -267,3 +274,58 @@ def test_no_ticket_no_session(realm, bob, tmp_path):
     assert "Kerberos error" in out and "kinit alice" in out
     assert "Traceback" not in out
     assert "authenticated" not in bob()
+
+
+# ---------------------------------------------------------------- one bad session must not stop Bob
+
+def frame(data):
+    return struct.pack("!I", len(data)) + data
+
+
+def assert_bob_still_works(env, bob):
+    code, out = run_alice(env)
+    assert code == 0, f"{out}\n--- Bob:\n{bob()}"
+    assert "Keys match: True" in out
+
+
+# The quantum link is not authenticated, so anyone can send Bob anything there.
+@pytest.mark.parametrize("sent", [
+    pytest.param(frame(b"[1]"), id="not-pairs"),
+    pytest.param(frame(b"[[0, 7]]"), id="not-bits"),
+    pytest.param(frame(b"[]"), id="no-pulses"),
+    pytest.param(frame(b'{"a": 1}'), id="not-a-list"),
+    pytest.param(frame(b"\xff"), id="not-text"),
+    pytest.param(frame(b"[" * 200_000), id="deeply-nested"),
+    pytest.param(struct.pack("!I", 2**32 - 1), id="4-GiB-announced"),
+    pytest.param(b"", id="silence"),
+    pytest.param(frame(b"[[0, 0], [1, 1]]"), id="too-few-pulses"),
+])
+def test_bad_pulses_end_only_that_session(realm, bob, sent):
+    with quantum_mitm(lambda pulses: sent) as quantum:
+        code, out = run_alice(realm, quantum=quantum)
+    assert code == 1
+    assert "Traceback" not in out + bob()
+    assert "Final key" not in out + bob()
+    assert_bob_still_works(realm, bob)
+
+
+def test_huge_frame_before_the_login_is_refused(realm, bob):
+    with socket.create_connection(CLASSICAL, timeout=3) as eve:
+        eve.sendall(struct.pack("!I", 2**32 - 1))
+        assert eve.recv(1) == b"", "Bob must hang up without waiting for the data"
+    assert_bob_still_works(realm, bob)
+
+
+def test_pulses_of_a_failed_session_are_not_used_in_the_next(realm, bob):
+    """Eve gets to the quantum port just before Alice. That session fails, and Alice's connection
+    is still waiting at Bob. He must not take it for the pulses of the next session."""
+    def jump_the_queue(seen):
+        if len(seen) == 1:  # Bob's Kerberos answer: Alice has not sent any pulses yet
+            with socket.create_connection(QUANTUM) as eve:
+                krb.send_frame(eve, b"[1]")
+        return seen[-1]
+
+    with classical_mitm(to_alice=jump_the_queue) as classical:
+        code, _ = run_alice(realm, classical=classical)
+    assert code == 1
+    assert_bob_still_works(realm, bob)

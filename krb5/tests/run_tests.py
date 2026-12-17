@@ -5,7 +5,8 @@
     python3 tests/run_tests.py --keep     # leave the containers running afterwards
 
 Groups (threat IDs from the security analysis):
-    config   I1, T4, T7  file modes, krb5 version, encryption types, weak types refused
+    config   I1, T4, T7  file modes, krb5 version, encryption types, weak types refused,
+                         pre-authentication required
     mic      T1, T2      what the GSSAPI MIC catches on its own (mic_check.py)
     mitm     T1, T2      Eve tampers with, replays, reflects messages on the wire (eve_proxy.py)
     drop     T3          Eve drops a late message: what does each side end with?
@@ -206,6 +207,20 @@ def test_config():
     record("config", "Ticket request with only weak types (rc4-hmac, des3)", "T4",
            "refused", "refused: " + " ".join(out.split())[-160:] if rc else "TICKET ISSUED",
            rc != 0)
+
+    # Without pre-authentication anyone can ask for a reply encrypted with Alice's password key
+    # and guess the password offline. The setup above uses the plain `addprinc` of the README.
+    _, princ = ex("kdc", "kadmin.local -q 'getprinc alice'")
+    attributes = re.search(r"Attributes:(.*)", princ)
+    attributes = attributes.group(1).strip() if attributes else "?"
+    record("config", "Alice's principal requires pre-authentication (getprinc)", "I1",
+           "REQUIRES_PRE_AUTH", attributes or "no attributes", "REQUIRES_PRE_AUTH" in attributes)
+    _, out = ex("alice", "kinit alice", input=ALICE_PW + "\n",
+                env={"KRB5_TRACE": "/dev/stderr", "KRB5CCNAME": "FILE:/tmp/krb5cc_trace"})
+    refused = re.search(r"-1765328359/[^\n]*", out)
+    record("config", "First login request, sent without proof of the password", "I1",
+           "the KDC refuses and asks for pre-authentication",
+           "refused: " + refused.group(0) if refused else "REPLY SENT", bool(refused))
 
 
 def test_mic():

@@ -1,0 +1,452 @@
+[
+  {
+    "group": "setup",
+    "test": "Baseline session, no attack",
+    "threat": "-",
+    "expected": "both sides get the same key",
+    "observed": "Alice: KEY, confirmed | Bob: KEY, confirmed",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "config",
+    "test": "Bob's keytab file mode",
+    "threat": "I1",
+    "expected": "600",
+    "observed": "600",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "config",
+    "test": "Alice's credential cache file mode",
+    "threat": "I1/S2",
+    "expected": "600",
+    "observed": "600",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "config",
+    "test": "MIT krb5 version in alice (libkrb5-3)",
+    "threat": "T7",
+    "expected": ">= 1.21.3",
+    "observed": "1.21.3-5+deb13u2",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "config",
+    "test": "MIT krb5 version in kdc (krb5-kdc)",
+    "threat": "T7",
+    "expected": ">= 1.21.3",
+    "observed": "1.21.3-5+deb13u2",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "config",
+    "test": "Alice's tickets use AES (klist -e)",
+    "threat": "T4",
+    "expected": "only AES types",
+    "observed": "aes256-cts-hmac-sha1-96, aes256-cts-hmac-sha1-96 ",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "config",
+    "test": "Bob's keytab holds only AES keys (klist -ke)",
+    "threat": "T4",
+    "expected": "only AES types",
+    "observed": "aes128-cts-hmac-sha1-96, aes256-cts-hmac-sha1-96",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "config",
+    "test": "Ticket request with only weak types (rc4-hmac, des3)",
+    "threat": "T4",
+    "expected": "refused",
+    "observed": "refused: kinit: KDC has no support for encryption type while getting initial credentials",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "config",
+    "test": "Alice's principal requires pre-authentication (getprinc)",
+    "threat": "I1",
+    "expected": "REQUIRES_PRE_AUTH",
+    "observed": "REQUIRES_PRE_AUTH",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "config",
+    "test": "First login request, sent without proof of the password",
+    "threat": "I1",
+    "expected": "the KDC refuses and asks for pre-authentication",
+    "observed": "refused: -1765328359/Additional pre-authentication required",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[mutual+integrity only] valid message",
+    "threat": "T1/T2",
+    "expected": "accepted",
+    "observed": "accepted",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[mutual+integrity only] tampered data",
+    "threat": "T1/T2",
+    "expected": "rejected",
+    "observed": "rejected: Major (393216): A token had an invalid Message Integrity Check (MIC), Minor (100001): Success",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[mutual+integrity only] tampered MIC",
+    "threat": "T1/T2",
+    "expected": "rejected",
+    "observed": "rejected: Major (393216): A token had an invalid Message Integrity Check (MIC), Minor (100001): Success",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[mutual+integrity only] replayed message",
+    "threat": "T1/T2",
+    "expected": "rejected",
+    "observed": "accepted",
+    "ok": null,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[mutual+integrity only] after a dropped message",
+    "threat": "T1/T2",
+    "expected": "rejected",
+    "observed": "accepted",
+    "ok": null,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[mutual+integrity only] reordered (older message arrives last)",
+    "threat": "T1/T2",
+    "expected": "rejected",
+    "observed": "accepted",
+    "ok": null,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[mutual+integrity only] reflected to its sender",
+    "threat": "T1/T2",
+    "expected": "rejected",
+    "observed": "rejected: Major (393216): A token had an invalid Message Integrity Check (MIC), Minor (2249944333): Packet was replayed in wrong direction",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[mutual+integrity only] MIC from another session",
+    "threat": "T1/T2",
+    "expected": "rejected",
+    "observed": "rejected: Major (393216): A token had an invalid Message Integrity Check (MIC), Minor (100001): Success",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[with replay+sequence] valid message",
+    "threat": "T1/T2",
+    "expected": "accepted",
+    "observed": "accepted",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[with replay+sequence] tampered data",
+    "threat": "T1/T2",
+    "expected": "rejected",
+    "observed": "rejected: Major (393216): A token had an invalid Message Integrity Check (MIC), Minor (100001): Success",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[with replay+sequence] tampered MIC",
+    "threat": "T1/T2",
+    "expected": "rejected",
+    "observed": "rejected: Major (393216): A token had an invalid Message Integrity Check (MIC), Minor (100001): Success",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[with replay+sequence] replayed message",
+    "threat": "T1/T2",
+    "expected": "rejected",
+    "observed": "rejected: Major (2): The token was a duplicate of an earlier token, Minor (100001): Success",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[with replay+sequence] after a dropped message",
+    "threat": "T1/T2",
+    "expected": "rejected",
+    "observed": "rejected: Major (16): An expected per-message token was not received, Minor (100001): Success",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[with replay+sequence] reordered (older message arrives last)",
+    "threat": "T1/T2",
+    "expected": "rejected",
+    "observed": "rejected: Major (8): A later token has already been processed, Minor (100001): Success",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[with replay+sequence] reflected to its sender",
+    "threat": "T1/T2",
+    "expected": "rejected",
+    "observed": "rejected: Major (393216): A token had an invalid Message Integrity Check (MIC), Minor (2249944333): Packet was replayed in wrong direction",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mic",
+    "test": "[with replay+sequence] MIC from another session",
+    "threat": "T1/T2",
+    "expected": "rejected",
+    "observed": "rejected: Major (393216): A token had an invalid Message Integrity Check (MIC), Minor (100001): Success",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mitm",
+    "test": "Eve only forwards (counts the messages)",
+    "threat": "-",
+    "expected": "both sides get the same key",
+    "observed": "Alice: KEY, confirmed | Bob: KEY, confirmed | signed messages a2b=3 b2a=3",
+    "ok": true,
+    "notes": "each signed message is two frames (data, MIC); each side also sends one handshake token first"
+  },
+  {
+    "group": "mitm",
+    "test": "Bit flip in Alice's bases (data)",
+    "threat": "T1",
+    "expected": "Bob rejects the MIC and has no key",
+    "observed": "Alice: connection closed | Bob: MIC rejected",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mitm",
+    "test": "Bit flip in Bob's decision (data)",
+    "threat": "T1",
+    "expected": "Alice rejects the MIC and has no key",
+    "observed": "Alice: MIC rejected | Bob: KEY, connection closed",
+    "ok": true,
+    "notes": "Bob already had the key when the attacked message was sent, the same asymmetry as T3"
+  },
+  {
+    "group": "mitm",
+    "test": "Bit flip in the MIC of Alice's sample",
+    "threat": "T1",
+    "expected": "Bob rejects the MIC and has no key",
+    "observed": "Alice: connection closed | Bob: MIC rejected",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mitm",
+    "test": "Length prefix changed on Alice's bases",
+    "threat": "T1",
+    "expected": "no key on either side",
+    "observed": "Alice: connection closed | Bob: nothing (no key)",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mitm",
+    "test": "Alice's bases replayed to Bob",
+    "threat": "T2",
+    "expected": "Bob rejects the copy as a duplicate token",
+    "observed": "Alice: connection closed | Bob: MIC rejected",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mitm",
+    "test": "Bob's bases replayed to Alice",
+    "threat": "T2",
+    "expected": "Alice rejects the copy as a duplicate token",
+    "observed": "Alice: MIC rejected | Bob: KEY, connection closed",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mitm",
+    "test": "Alice's sample replayed to Bob",
+    "threat": "T2",
+    "expected": "Bob rejects the copy as a duplicate token",
+    "observed": "Alice: KEY, connection closed | Bob: KEY, MIC rejected",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mitm",
+    "test": "Alice's bases reflected back to Alice",
+    "threat": "T2",
+    "expected": "Alice rejects the MIC and has no key",
+    "observed": "Alice: MIC rejected | Bob: MIC rejected",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "mitm",
+    "test": "Bob's bases reflected back to Bob",
+    "threat": "T2",
+    "expected": "Bob rejects the MIC and has no key",
+    "observed": "Alice: connection closed | Bob: MIC rejected",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "drop",
+    "test": "Bob's QBER decision (b2a 1) dropped",
+    "threat": "T3",
+    "expected": "observe: does one side keep a key the other does not have?",
+    "observed": "Alice: timeout | Bob: KEY, connection closed",
+    "ok": null,
+    "notes": "ASYMMETRIC: one side has a key, the other has none"
+  },
+  {
+    "group": "drop",
+    "test": "Alice's fingerprint (a2b 2, her last message) dropped",
+    "threat": "T3",
+    "expected": "observe: does one side keep a key the other does not have?",
+    "observed": "Alice: KEY, connection closed | Bob: KEY, timeout",
+    "ok": null,
+    "notes": "both sides have a key, but at least one has no confirmation"
+  },
+  {
+    "group": "drop",
+    "test": "Bob's fingerprint reply (b2a 2, his last message) dropped",
+    "threat": "T3",
+    "expected": "observe: does one side keep a key the other does not have?",
+    "observed": "Alice: KEY, connection closed | Bob: KEY, confirmed",
+    "ok": null,
+    "notes": "both sides have a key, but at least one has no confirmation"
+  },
+  {
+    "group": "stolen",
+    "test": "Eve without any ticket",
+    "threat": "S2",
+    "expected": "Bob refuses, no key",
+    "observed": "Eve: Kerberos error | Bob: connection closed",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "stolen",
+    "test": "Eve with a copy of Alice's cache (10 h ticket)",
+    "threat": "S2/I2",
+    "expected": "Bob accepts Eve as Alice and they agree a key",
+    "observed": "Bob authenticated: alice@PROJECT.TEST | Eve: KEY, confirmed | Bob: KEY, confirmed",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "stolen",
+    "test": "Eve with a copy of a 1-minute ticket, before it expires",
+    "threat": "S2",
+    "expected": "Bob accepts Eve as Alice",
+    "observed": "Eve: KEY, confirmed | Bob: KEY, confirmed",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "stolen",
+    "test": "Same stolen ticket, 10 s after it expired",
+    "threat": "S2",
+    "expected": "refused, no key",
+    "observed": "Eve: expired rejected (Major (851968): Unspecified GSS failure. Minor code may provide more information, Minor (2) | Bob: connection closed",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "stolen",
+    "test": "Same expired ticket, Eve's clock set back 90 s",
+    "threat": "S2",
+    "expected": "observe: Bob allows 5 min clock skew, also on the ticket end time",
+    "observed": "Eve: KEY, confirmed | Bob: KEY, confirmed ",
+    "ok": null,
+    "notes": "ACCEPTED: an expired ticket still works for up to the 5 min skew after it ends"
+  },
+  {
+    "group": "kdc",
+    "test": "KDC stopped, Alice has a cached service ticket",
+    "threat": "D1",
+    "expected": "the session still works",
+    "observed": "Alice: KEY, confirmed | Bob: KEY, confirmed",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "kdc",
+    "test": "KDC stopped, Alice logs in again (kinit)",
+    "threat": "D1",
+    "expected": "fails",
+    "observed": "fails: kinit: Cannot contact any KDC for realm 'PROJECT.TEST' while getting initial credentials",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "kdc",
+    "test": "KDC stopped, Alice has no ticket at all",
+    "threat": "D1",
+    "expected": "no session, no key",
+    "observed": "Alice: Kerberos error (Major (458752): No credentials were supplied, or the credentials were unavailable or inacc) | Bob: connection closed",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "skew",
+    "test": "Alice's clock +4 min, ticket from before",
+    "threat": "D4",
+    "expected": "works",
+    "observed": "Alice: KEY, confirmed | Bob: KEY, confirmed ",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "skew",
+    "test": "Alice's clock +6 min, ticket from before",
+    "threat": "D4",
+    "expected": "Bob refuses (default clockskew 300 s)",
+    "observed": "Alice: clock skew rejected | Bob: clock skew rejected  (Major (851968): Unspecified GSS failure. Minor code may provide more information)",
+    "ok": true,
+    "notes": ""
+  },
+  {
+    "group": "skew",
+    "test": "Alice's clock +6 min, and kinit also run with that clock",
+    "threat": "D4",
+    "expected": "observe: MIT clients learn the KDC's time offset at kinit (kdc_timesync)",
+    "observed": "Alice: KEY, confirmed | Bob: KEY, confirmed ",
+    "ok": null,
+    "notes": "ACCEPTED: the client corrected its clock from the KDC reply"
+  }
+]
