@@ -5,7 +5,7 @@
     3. once every party has written its ready marker, write T0 = now + LEAD to control/start;
        all Alices start at T0
     4. wait until every party container has exited; read the KDC's load; save the logs
-    5. tear everything down (the KDC database goes with it)
+    5. tear everything down (the KDC database goes with it) and delete the keys from the run folder
 """
 
 from __future__ import annotations
@@ -64,6 +64,17 @@ def _wait_ready(spec: RunSpec, compose: Compose, timeout: float) -> None:
         time.sleep(0.05)
 
 
+def _host_memory() -> dict[str, int]:
+    """Free memory and pages swapped so far, to show that a run fitted into RAM (Linux only)."""
+    try:
+        mem = dict(line.split(":", 1) for line in Path("/proc/meminfo").read_text().splitlines())
+        vm = dict(line.split() for line in Path("/proc/vmstat").read_text().splitlines())
+        return {"available_bytes": int(mem["MemAvailable"].split()[0]) * 1024,
+                "swapped_pages": int(vm["pswpin"]) + int(vm["pswpout"])}
+    except (OSError, KeyError, ValueError):
+        return {}
+
+
 def _clock_skew_ns(compose: Compose, service: str) -> int:
     """Container clock minus host clock. On Linux it is the same clock. Docker Desktop (Windows,
     macOS) runs the containers in a VM whose clock can be off from the host's, and T0 has to be
@@ -106,6 +117,7 @@ def run_once(spec: RunSpec, *, timeout: float = 900, keep: bool = False,
         "pairs": spec.pairs, "pulses": spec.pulses, "rounds": spec.rounds,
         "krb_protect": spec.krb_protect, "eve": spec.eve, "repeat": spec.repeat,
         "error_rate": spec.error_rate, "loss": spec.loss, "ec": spec.ec, "pa": spec.pa,
+        "seed": spec.seed,
         "started": time.time(),
     }
     compose.down()   # leftovers of an interrupted run
@@ -124,6 +136,7 @@ def run_once(spec: RunSpec, *, timeout: float = 900, keep: bool = False,
         _wait_ready(spec, compose, timeout=max(120.0, 2.0 * spec.pairs))
         meta["startup_s"] = round(time.monotonic() - t, 3)
 
+        mem = _host_memory()   # every party is up now, so this is close to the low point
         kdc_before = provision.kdc_stats(compose) if spec.mode == "kerberos" else {}
         meta["clock_skew_ns"] = skew = _clock_skew_ns(compose, spec.parties()[0])
         meta["t0_ns"] = _write_start(spec, skew)
@@ -131,6 +144,9 @@ def run_once(spec: RunSpec, *, timeout: float = 900, keep: bool = False,
         codes = _wait_exit(compose, spec.parties(), timeout)
         meta["wall_s"] = round((time.time_ns() + skew - meta["t0_ns"]) / 1e9, 3)
         meta["exit_codes"] = codes
+        if mem:
+            meta["host_available_bytes"] = mem["available_bytes"]
+            meta["host_swapped_pages"] = _host_memory()["swapped_pages"] - mem["swapped_pages"]
         meta["failed_parties"] = sorted(n for n, c in codes.items() if c != 0)
         if spec.mode == "kerberos":
             after = provision.kdc_stats(compose)
@@ -154,6 +170,7 @@ def run_once(spec: RunSpec, *, timeout: float = 900, keep: bool = False,
         (spec.run_dir / "run.json").write_text(json.dumps(meta, indent=1))
         if not keep:
             compose.down()
+            gen.remove_secrets(spec.run_dir, kdc_password)
     return meta
 
 

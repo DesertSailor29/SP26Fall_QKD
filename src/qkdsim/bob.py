@@ -131,9 +131,10 @@ def run(args: argparse.Namespace) -> int:
             meter.phase = "qkd"
             msession = MeteredSession(session)
             classical = AuthenticatedChannel(meter, msession)
-            bob = Bob(SystemRandom(), config, me, args.peer, block_id=rnd)
+            bob = Bob(party.qkd_rng(args, "bob", rnd), config, me, args.peer, block_id=rnd)
             pulses = FibreReceiver(TcpPulseReceiver(quantum_server),
-                                   NoisyChannel(SystemRandom(), args.error_rate, args.loss))
+                                   NoisyChannel(party.qkd_rng(args, "fibre", rnd),
+                                                args.error_rate, args.loss))
             with Timer() as t:
                 block = bob.run(pulses, classical)
             m.update(qkd_wall_ns=t.wall_ns, qkd_cpu_ns=t.cpu_ns,

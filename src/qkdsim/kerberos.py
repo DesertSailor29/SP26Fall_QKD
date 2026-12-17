@@ -94,7 +94,7 @@ class KerberosAuthenticator:
 
     def __init__(self, keytab: str, *, initiator: bool, realm: str = "PROJECT.TEST",
                  protect: str = "mic", ccache: str | None = None,
-                 service_prefix: str = "qkd") -> None:
+                 service_prefix: str = "qkd", client_prefix: str = "") -> None:
         if protect not in ("mic", "wrap"):
             raise ValueError("protect must be 'mic' or 'wrap'")
         self.keytab = keytab
@@ -103,12 +103,13 @@ class KerberosAuthenticator:
         self.protect = protect
         self.ccache = ccache
         self.service_prefix = service_prefix
+        self.client_prefix = client_prefix   # "qkd": one principal per node for both roles
         self._creds: gssapi.Credentials | None = None
         self.last_handshake: dict[str, Any] = {}
 
     # principal names
     def client_principal(self, node: str) -> str:
-        return f"{node}@{self.realm}"
+        return (f"{self.client_prefix}/" if self.client_prefix else "") + f"{node}@{self.realm}"
 
     def service_principal(self, node: str) -> str:
         return f"{self.service_prefix}/{node}@{self.realm}"
@@ -131,6 +132,16 @@ class KerberosAuthenticator:
         except _GSS_ERRORS as e:
             raise AuthError(f"AS exchange for {local} failed: {e}") from e
         self._creds = creds
+
+    def fetch_ticket(self, local: str, peer: str) -> None:
+        """TGS exchange only: put a service ticket for `peer` into the cache, contact nobody."""
+        try:
+            if self._creds is None:
+                self.login(local)
+            gssapi.SecurityContext(name=_name(self.service_principal(peer)), creds=self._creds,
+                                   usage="initiate", flags=self._flags()).step()
+        except _GSS_ERRORS as e:
+            raise AuthError(f"no ticket for {peer}: {e}") from e
 
     def establish(self, local: str, peer: str, via: Channel) -> KerberosSession:
         try:

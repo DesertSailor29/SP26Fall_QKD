@@ -1,4 +1,7 @@
-"""python -m qkdsim.bench {run,sweep,summarize,plot,demo} ...   (see docs/BENCHMARK.md)"""
+"""python -m qkdsim.bench {run,sweep,scaling,compare,figures,summarize,plot,demo} ...
+
+See docs/BENCHMARK.md.
+"""
 
 from __future__ import annotations
 
@@ -33,6 +36,9 @@ def _add_run_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--batch", default=None, help="batch name (default: date-time)")
     p.add_argument("--timeout", type=float, default=900, help="seconds per run")
     p.add_argument("--keep", action="store_true", help="leave the containers after a run")
+    p.add_argument("--seed", type=int, default=1,
+                   help="the same QKD sessions in every mode of a repeat; 0: new randomness for "
+                        "every session")
     _add_qkd_args(p)
 
 
@@ -73,7 +79,8 @@ def _campaign(modes: list[str], pairs: list[int], args: argparse.Namespace) -> i
     batch = batch_dir(args.out, args.batch)
     (batch / "batch.json").write_text(json.dumps(
         {"modes": modes, "pairs": pairs, "pulses": args.pulses, "repeats": args.repeats,
-         "rounds": args.rounds, **_qkd_kw(args), "started": time.strftime("%Y-%m-%d %H:%M:%S"),
+         "rounds": args.rounds, "seed": args.seed or None, **_qkd_kw(args),
+         "started": time.strftime("%Y-%m-%d %H:%M:%S"),
          "host": _host_info()}, indent=1))
     total = len(parsed) * len(pairs) * args.repeats
     print(f"batch {batch}: {total} runs", flush=True)
@@ -86,6 +93,7 @@ def _campaign(modes: list[str], pairs: list[int], args: argparse.Namespace) -> i
                 k += 1
                 spec = RunSpec(mode=mode, pairs=n, run_id="", run_dir=Path(), pulses=args.pulses,
                                rounds=args.rounds, krb_protect=protect, repeat=rep,
+                               seed=args.seed or None,
                                **_qkd_kw(args))
                 spec.run_id = make_run_id(spec.variant, n, rep)
                 spec.run_dir = batch / spec.run_id
@@ -106,6 +114,19 @@ def _campaign(modes: list[str], pairs: list[int], args: argparse.Namespace) -> i
     print(f"results: {batch}/runs.csv, {batch}/parties.csv"
           + (f"; {failures} run(s) had failures" if failures else ""), flush=True)
     return 1 if failures else 0
+
+
+def _scaling(args: argparse.Namespace) -> int:
+    from qkdsim.bench import scaling
+    sizes = [int(n) for n in _items(args.nodes)]
+    build_images(kdc=True)
+    batch = batch_dir(args.out, args.batch)
+    (batch / "batch.json").write_text(json.dumps(
+        {"scenario": "scaling", "nodes": sizes, "repeats": args.repeats,
+         "started": time.strftime("%Y-%m-%d %H:%M:%S"), "host": _host_info()}, indent=1))
+    for f in scaling.run(batch, sizes, args.repeats, log=lambda s: print(s, flush=True)):
+        print(f"wrote {f}")
+    return 0
 
 
 def _demo(args: argparse.Namespace) -> int:
@@ -154,6 +175,21 @@ def main(argv: list[str] | None = None) -> int:
     pl.add_argument("batch", type=Path)
     pl.add_argument("--round", type=int, default=0, help="which session round to plot")
 
+    sc = sub.add_parser("scaling", help="stored key material against the number of participants")
+    sc.add_argument("--nodes", nargs="+", default=["2,5,10,20,30,35,40,50,100,200,500,1000"],
+                    help="comma-separated numbers of participants (full mesh)")
+    sc.add_argument("--repeats", type=int, default=3, help="fresh keys and a fresh KDC each time")
+    sc.add_argument("--out", type=Path, default=REPO / "results", help="results directory")
+    sc.add_argument("--batch", default=None, help="batch name (default: date-time)")
+
+    c = sub.add_parser("compare", help="Kerberos / PSK ratios of a sweep, and which are close")
+    c.add_argument("batch", type=Path)
+
+    fg = sub.add_parser("figures", help="the report's figures (needs matplotlib)")
+    fg.add_argument("--scaling", type=Path, required=True, help="batch of the scaling scenario")
+    fg.add_argument("--sweep", type=Path, required=True, help="batch of the sweep")
+    fg.add_argument("--out", type=Path, default=REPO / "docs" / "figures")
+
     d = sub.add_parser("demo", help="one pair in Docker, printing what the parties say")
     d.add_argument("--auth", default="none", help="none | psk | kerberos | kerberos-wrap")
     d.add_argument("--eve", action="store_true", help="Eve intercepts the quantum link")
@@ -175,6 +211,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "plot":
         from qkdsim.bench.plot import plot_batch
         for f in plot_batch(args.batch, args.round):
+            print(f"wrote {f}")
+        return 0
+    if args.cmd == "scaling":
+        return _scaling(args)
+    if args.cmd == "compare":
+        from qkdsim.bench.compare import compare_batch
+        table, md = compare_batch(args.batch)
+        print(md.read_text(encoding="utf-8") + f"wrote {table} and {md}")
+        return 0
+    if args.cmd == "figures":
+        from qkdsim.bench.figures import report_figures
+        for f in report_figures(args.scaling, args.sweep, args.out):
             print(f"wrote {f}")
         return 0
     return _demo(args)

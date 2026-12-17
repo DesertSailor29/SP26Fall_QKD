@@ -8,7 +8,7 @@ Layout of a run directory:
 
     compose.yaml
     control/start          T0, written by the host when every party is ready (read-only inside)
-    secrets/<node>/        psk.key or <node>.keytab (read-only inside)
+    secrets/<node>/        psk.key or <node>.keytab (read-only inside; deleted after the run)
     results/<node>/        events.jsonl and the ready marker, written by the party
 """
 
@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -49,6 +50,7 @@ class RunSpec:
     ec: str = "cascade"
     pa: str = "toeplitz"
     repeat: int = 0
+    seed: int | None = None    # same seed and repeat: the same QKD sessions in every mode
     realm: str = REALM
     extra_party_args: list[str] = field(default_factory=list)
     uid: int = field(default_factory=lambda: _host_id("getuid"))
@@ -73,6 +75,11 @@ class RunSpec:
 
     def pair_names(self) -> list[tuple[str, str]]:
         return [(f"alice{i}", f"bob{i}") for i in range(1, self.pairs + 1)]
+
+    def pair_seed(self, pair: int) -> int | None:
+        """Differs per repeat and pair, but not per mode."""
+        return None if self.seed is None else \
+            (self.seed * 10_000 + self.repeat) * 10_000 + pair
 
     def parties(self) -> list[str]:
         names = [n for pair in self.pair_names() for n in pair]
@@ -125,15 +132,16 @@ def build(spec: RunSpec, kdc_password: str = "") -> dict[str, Any]:
               "--krb-protect", spec.krb_protect, "--realm", spec.realm,
               "--ec", spec.ec, "--pa", spec.pa, *spec.extra_party_args]
     services: dict[str, Any] = {}
-    for alice, bob in spec.pair_names():
+    for i, (alice, bob) in enumerate(spec.pair_names(), start=1):
+        seed = [] if spec.seed is None else ["--seed", str(spec.pair_seed(i))]
         quantum = "eve1" if spec.eve else bob
         services[bob] = _party(spec, bob, [
             "bob", "--id", bob, "--peer", alice, "--error-rate", str(spec.error_rate),
-            "--loss", str(spec.loss), *common])
+            "--loss", str(spec.loss), *seed, *common])
         services[alice] = _party(spec, alice, [
             "alice", "--id", alice, "--peer", bob, "-n", str(spec.pulses),
             "--bob", f"{bob}:{CLASSICAL_PORT}", "--quantum", f"{quantum}:{QUANTUM_PORT}",
-            *common])
+            *seed, *common])
     if spec.eve:
         eve = _party(spec, "eve1", ["eve", "--forward", f"bob1:{QUANTUM_PORT}",
                                     "--results", "/results"])
@@ -141,6 +149,14 @@ def build(spec: RunSpec, kdc_password: str = "") -> dict[str, Any]:
     if spec.mode == "kerberos":
         services["kdc"] = kdc_service(spec, kdc_password)
     return {"services": services, "networks": {"qkd": {"driver": "bridge"}}}
+
+
+def remove_secrets(run_dir: Path, kdc_password: str) -> None:
+    """Result folders get shared, so no key material stays in them once a run is over."""
+    shutil.rmtree(run_dir / "secrets", ignore_errors=True)
+    path = run_dir / "compose.yaml"
+    if kdc_password and path.exists():
+        path.write_text(path.read_text().replace(kdc_password, "REDACTED"))
 
 
 def write(spec: RunSpec, kdc_password: str = "") -> Path:

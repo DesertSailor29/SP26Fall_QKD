@@ -51,16 +51,16 @@ def _sum(*cols: str) -> Callable[[Row], float | None]:
 MS, US, MIB, KIB = 1e6, 1e3, 2**20, 2**10
 # name, title, value(row), unit label, divisor
 FIGURES: list[tuple[str, str, Callable[[Row], float | None], str, float]] = [
-    ("ready", "Time from start until the pair is authenticated (mean over pairs)",
-     _sum("alice_ready_ns_mean"), "ms", MS),
-    ("ready_max", "Time from start until the slowest pair is authenticated",
-     _sum("alice_ready_ns_max"), "ms", MS),
+    ("ready", "Time from session start until the pair is authenticated (mean over pairs)",
+     _sum("alice_session_ready_ns_mean"), "ms", MS),
+    ("ready_max", "Time from session start until the slowest pair is authenticated",
+     _sum("alice_session_ready_ns_max"), "ms", MS),
     ("as_exchange", "Kerberos AS exchange: getting the TGT (mean over pairs)",
      _sum("alice_as_wall_ns_mean"), "ms", MS),
     ("handshake", "Pair handshake, wall time (Kerberos: TGS + AP exchange)",
      _sum("alice_handshake_wall_ns_mean"), "ms", MS),
-    ("time_to_key", "Time from start until the slowest pair has its key",
-     _sum("alice_end_ns_max"), "ms", MS),
+    ("time_to_key", "Time from session start until the slowest pair has its key",
+     _sum("alice_session_end_ns_max"), "ms", MS),
     ("cpu_setup", "CPU time for authentication setup, Alice + Bob (incl. AS)",
      lambda r: (_f(r, "alice_handshake_cpu_ns_mean", "bob_handshake_cpu_ns_mean") or 0)
      + (_f(r, "alice_as_cpu_ns_mean") or 0) if _f(r, "alice_handshake_cpu_ns_mean") is not None
@@ -180,8 +180,8 @@ def plot_batch(batch: Path, round_: int = 0) -> list[Path]:
     import matplotlib.pyplot as plt
 
     runs = batch / "runs.csv"
-    if not runs.exists():
-        summarize(batch)
+    if not runs.exists() or "alice_session_ready_ns_mean" not in runs.read_text().split("\n")[0]:
+        summarize(batch)   # missing, or written before these columns existed
     rows = [r for r in read_csv(runs) if r.get("round") == str(round_)
             and r.get("keys_match_all") == "True"]
     out_dir = batch / "plots" / f"round{round_}"

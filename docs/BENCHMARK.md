@@ -1,6 +1,72 @@
 # Benchmark: comparing the authentication modes
 
-The benchmark runs **N Alice–Bob pairs at the same moment**, every party in its own Docker container.
+The benchmark answers two questions:
+
+- **A. How does stored key material grow with the number of participants n?** The
+  [storage scenario](#a-stored-key-material-scaling) creates the real key files of a full mesh of up
+  to 1000 nodes, for PSK and Kerberos, and measures them. No QKD sessions run.
+- **B. What does Kerberos cost compared with PSK in everything else?** The [sweep](#b-the-sweep)
+  runs real QKD sessions in containers, and [`compare`](#kerberos-against-psk-compare) turns them
+  into ratios with a fixed rule for what counts as "close".
+
+The results are in [RESULTS.md](RESULTS.md).
+
+## A. Stored key material (`scaling`)
+
+```bash
+./bench.sh scaling --batch final-scaling       # n = 2 to 1000, 3 repeats, a few minutes
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--nodes` | `2,5,10,20,30,35,40,50,100,200,500,1000` | Numbers of participants. Leave a gap of at least 2, because one node joins after each size. |
+| `--repeats` | `3` | Each with new keys and a fresh KDC. File sizes hardly vary, so a few are enough. |
+| `--batch` | date-time | Name of the output folder under `results/` |
+
+Everyone may talk to everyone (full mesh):
+
+| | PSK | Kerberos |
+| --- | --- | --- |
+| A node stores | one 32-byte file per peer, n − 1 files | one keytab, with one AES-256 and one AES-128 key |
+| Elsewhere | nothing | the KDC's database (a copy of every node's keys) and its master key file |
+| Temporary | nothing | ticket cache: the login ticket (TGT) and one service ticket per peer contacted |
+
+One mesh per repeat grows through the sizes. At each size the files are measured, then one more node
+really joins and the files are compared before and after. An old node, with its keytab unchanged, then
+has to get a ticket for the new one; otherwise the run fails. At the end one node fetches tickets for
+up to n − 1 peers with the same code a QKD session uses, and its cache file is measured. All keys
+are deleted afterwards. With 1000 nodes the PSK files need about 4 GB of disk for a while, because
+each 32-byte file occupies a whole disk block.
+
+**What the numbers mean**
+
+- "Bytes" are file contents, not disk blocks and not RAM. Storage and process memory are different
+  results; always say which one you mean.
+- The comparison leans towards PSK: its files hold the bare key, while a keytab also holds names,
+  timestamps and versions (154 bytes for 48 bytes of keys). The peer's name in the PSK file name is
+  not counted.
+- The database grows in pages, so the network total of Kerberos grows in small steps. It includes
+  MIT's built-in principals.
+- Node names have a fixed length (`qkd/node0001`). Longer names make keytabs and tickets longer.
+- A ticket fetched in the same second as the login is 19 bytes smaller, because it leaves out its
+  start time. The probe waits for that second to pass. The sweep's `storage_bytes` contains the
+  smaller ticket.
+
+`scaling.csv` has one row per repeat and n, `tickets.csv` one per repeat and number of peers:
+
+| Column | Meaning |
+| --- | --- |
+| `psk_node_keys`, `psk_node_bytes` | Keys and bytes one node stores |
+| `psk_network_keys`, `psk_network_bytes` | Different keys in the network, and the bytes of all copies (each key is stored twice) |
+| `krb_node_keys`, `krb_node_key_bytes`, `krb_node_bytes` | Keys in one keytab, their bare length, and the file size |
+| `krb_network_keys` | Different node keys; the KDC holds a copy of all of them |
+| `krb_keytabs_bytes`, `krb_kdc_db_bytes`, `krb_kdc_stash_bytes`, `krb_network_bytes` | All keytabs, the KDC's database and master key file, and their sum |
+| `…_join_keys_created`, `…_join_files_delivered`, `…_join_bytes_delivered`, `…_join_existing_nodes_touched` | What one new node caused |
+| `peers`, `cache_bytes` (`tickets.csv`) | Size of the ticket cache after contacting that many peers |
+
+## B. The sweep
+
+The sweep runs **N Alice–Bob pairs at the same moment**, every party in its own Docker container.
 In Kerberos mode, one KDC serves all of them. Each run measures how long it takes until each pair is
 authenticated and has a key, what that costs in CPU, memory, stored key material and bytes on the
 wire, and the load it puts on the KDC.
@@ -27,6 +93,7 @@ Python packages; `plot` needs matplotlib (`pip install matplotlib`, or `pip inst
 ./bench.sh run   --mode psk --pairs 8 --repeats 5
 ./bench.sh sweep --modes none,psk,kerberos,kerberos-wrap --pairs 1,2,4,8,16 --repeats 5
 ./bench.sh plot  results/<batch>              # PNGs in results/<batch>/plots/round0/
+./bench.sh compare results/<batch>            # Kerberos / PSK ratios and which are close
 ./bench.sh summarize results/<batch>          # rebuild the CSVs (done after every run anyway)
 ```
 
@@ -45,6 +112,7 @@ calls reuse them.
 | `--batch` | date-time | Name of the output folder under `results/` |
 | `--timeout` | `900` | Seconds a run may take before it counts as failed |
 | `--keep` | off | Leave the containers running after a run, for debugging |
+| `--seed` | `1` | The QKD sessions of a repeat are the same in every mode: same bits, same errors, same number of messages. Only for benchmarks, because the QKD keys become predictable. `0`: new randomness for every session. Authentication keys are always random. |
 | `--error-rate` | `0.02` | Fibre model: chance a pulse's bit is flipped, so roughly the QBER. Applied at Bob. |
 | `--loss` | `0` | Fibre model: chance a pulse is lost before Bob's detector |
 | `--ec` | `cascade` | Error correction: `cascade` or `none` |
@@ -79,7 +147,8 @@ slow drift of the machine (thermal throttling, background jobs) spreads evenly o
       round trips at 2% QBER), key confirmation and the privacy-amplification seed. That comes to
       about 60–100 messages per session.
 5. The host waits until every container has exited, reads the KDC's counters, saves the logs, and
-   removes everything, including the KDC database.
+   removes everything, including the KDC database. The keys and the KDC's master password are
+   deleted from the run folder, so results can be shared.
 
 ## Output
 
@@ -114,6 +183,7 @@ which is single-threaded. Waiting for the peer or the KDC counts as wall time, n
 | `handshake_wall_ns`, `handshake_cpu_ns` | `Authenticator.establish`. Zero work for none/PSK. Kerberos: TGS + AP (Alice), AP (Bob). |
 | `tgs_wall_ns` | Alice, Kerberos: first GSSAPI step = TGS exchange with the KDC + building the AP-REQ. Tiny in later rounds (ticket cached). |
 | `ready_ns` | **T0 → this pair is authenticated** (Alice: AS + connect + handshake, plus any queueing) |
+| `session_ready_ns`, `session_end_ns` | **Time to authenticated** and **time to key** of this session. Round 0: from T0, including the Kerberos login. Later rounds: from the start of that session, while `ready_ns` and `end_ns` would include the rounds before it. |
 | `qkd_wall_ns`, `qkd_cpu_ns` | The BB84 session: pulses, post-processing, and the per-message authentication |
 | `end_ns` | **T0 → this party has its key** |
 | `auth_msg_calls`, `auth_msg_cpu_ns`, `auth_msg_wall_ns` | protect/unprotect calls during QKD and their total cost |
@@ -142,6 +212,7 @@ pair is what a user of N parallel links waits for). Also included: `sessions_ok`
 
 | Column | Meaning |
 | --- | --- |
+| `kdc_…` | These cover the whole run, so they are the same in the rows of every round |
 | `kdc_cpu_ns` | CPU time of the `krb5kdc` daemon from just before T0 until every party had finished (from `/proc/<pid>/schedstat`, ns resolution) |
 | `kdc_as_req`, `kdc_tgs_req` | Requests the KDC logged during the run. Expect N each in round 0. |
 | `kdc_peak_rss_bytes` | Peak resident memory of `krb5kdc` |
@@ -154,19 +225,52 @@ mean over repeats with a 95% confidence interval (Student t). Only runs where ev
 used. `overview.png` puts the six main ones together. With few repeats the intervals are wide
 (t = 12.7 for 2 repeats, 2.26 for 10): use **at least 5 repeats**, 10 for the final campaign.
 
+## Kerberos against PSK (`compare`)
+
+`./bench.sh compare results/<batch>` writes `compare.csv` and `compare.md`: for every cost the ratio
+Kerberos / PSK, with first contact (round 0) and cached tickets (round 1) kept apart.
+
+| Metric | Definition |
+| --- | --- |
+| Time to authenticated | `session_ready_ns` of Alice, mean over the pairs |
+| Time to key | `session_end_ns` of Alice, mean over the pairs |
+| CPU per message | `auth_msg_cpu_ns` / `auth_msg_calls`, Alice and Bob together |
+| Added bytes per message | `auth_overhead_bytes` / `auth_msg_calls` |
+| Process RAM | `proc_peak_rss_bytes`, mean of Alice and Bob; one value per process, so no rounds |
+
+The slowest pair's times and all classical bytes of a session are listed as well. The KDC's load has
+no PSK counterpart. It is extra cost, so it is reported on its own without a ratio.
+
+**When is Kerberos "close"?** The rule was fixed before the final sweep and is the same for every
+metric. It looks at the 95% confidence interval of the ratio:
+
+- **close**: the whole interval is at or below 1.25
+- **worse**: the whole interval is above 1.25
+- **inconclusive**: anything else
+
+A metric is close overall only if it is close at every number of pairs, and worse overall if it is
+worse at any. 1.25 is the limit commonly used in equivalence testing; it was not derived from what
+QKD needs. So always give the absolute difference too.
+
+The ratio is taken per repeat, where both modes carried the same sessions on the machine in about the
+same state, and then averaged on a log scale (geometric mean, Student t).
+
 ## The measurement campaign
 
-For the report, on the biggest machine available:
+For the report:
 
 ```bash
-./bench.sh sweep --modes none,psk,kerberos,kerberos-wrap --pairs 1,2,4,8,16,32,64 \
-                 --repeats 10 --rounds 2 --batch final      # default QKD settings: 2% errors
-./bench.sh plot results/final              # round 0: first contact
-./bench.sh plot results/final --round 1    # round 1: Kerberos tickets cached
+./bench.sh scaling --batch final-scaling
+./bench.sh sweep --modes none,psk,kerberos --pairs 1,2,4,8,16,32 \
+                 --repeats 20 --rounds 2 --batch final-sweep   # default QKD settings: 2% errors
+./bench.sh compare results/final-sweep
+./bench.sh figures --scaling results/final-scaling --sweep results/final-sweep   # docs/figures/
 ```
 
 - **Sizing.** Each party needs about 40 MiB of RAM, so N pairs need about 2N × 40 MiB, plus the
-  KDC. N = 64 is about 5–6 GiB.
+  KDC. N = 64 is about 5–6 GiB. On a VM with 7.7 GiB, N = 32 left 1.6 GiB free with an editor open.
+  `run.json` records the free memory once all parties are up (`host_available_bytes`) and the pages
+  swapped during the run (`host_swapped_pages`).
 - **Run time.** On a 4-core VM, runs with N ≤ 8 took 4–8 s each, mostly container start-up. Larger
   N takes longer to start, but the measured window itself stays short.
 - **Before trusting a sweep,** check that `sessions_ok == sessions` and `keys_match_all` is `True`
@@ -178,7 +282,8 @@ For the report, on the biggest machine available:
 ## How to read the numbers
 
 - **Messages per session vary.** Cascade needs a different number of round trips each session
-  (it depends on where the errors fall), so `auth_msg_calls` varies between sessions and modes.
+  (it depends on where the errors fall). With `--seed` the number is the same in every mode of a
+  repeat; without it, and in batches made before that option existed, it also differs between modes.
   Compare per-message costs (`cpu_per_message` plot) as well as per-session totals, and report the
   mean number of messages next to them.
 - **Cost of a mode = its difference from `none`.** All modes pay the same Python start-up, process
@@ -187,16 +292,14 @@ For the report, on the biggest machine available:
   - Round 0 is a cold first contact: AS + TGS + AP.
   - Later rounds show the per-session cost once tickets are cached: AP only, no KDC request.
   - PSK has no setup in either case. Its cost is the key that has to be distributed beforehand,
-    which appears in `storage_bytes` and in the scaling model, not in these timings.
+    which the storage scenario measures (question A), not these timings.
 - **The KDC's listen queue is 128, not MIT's default of 5** (docs/SIMPLIFICATIONS.md #22). With 5,
   from about 16 simultaneous pairs on, some Alices wait ~1 s for their TGT (a dropped TCP connection,
   then libkrb5's 1 s fallback to UDP). To show that for the report, set `kdc_tcp_listen_backlog = 5`
   in `krb5/kdc/config/kdc.conf`, run a separate batch, and set it back. Batches made before this
   setting was added used 5.
-- **Storage scaling** is the main argument for Kerberos, and the pairs topology does not show it,
-  because each node has exactly one peer here. Every node stores one 32-byte key per peer under
-  PSK, but one keytab under Kerberos however many peers it has. The analytic model (backlog M3)
-  combines the measured per-node sizes with the peer count.
+- **The sweep says nothing about storage scaling,** because each node has exactly one peer here. Use
+  the storage scenario for that. `storage_bytes` is only what this one-peer node holds.
 - **Network latency is not simulated** (docs/SIMPLIFICATIONS.md #15). To estimate a real network,
   add `round_trips × RTT` per phase; the round trips to the KDC are 1 for AS and 1 for TGS.
 - **Small CPU numbers are mostly Python.** A few tens of µs per protected message is mostly

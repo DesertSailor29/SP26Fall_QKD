@@ -17,6 +17,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from qkdsim.bb84 import fingerprint
 from qkdsim.channel import MeteredChannel, Traffic
 from qkdsim.interfaces import Authenticator, Event, KeyBlock, QKDConfig
@@ -28,6 +30,7 @@ from qkdsim.metrics import (
     net_bytes,
     peak_rss_bytes,
 )
+from qkdsim.rng import RandomSource, SeededRandom, SystemRandom
 
 CLASSICAL_PORT = 5000
 QUANTUM_PORT = 5001
@@ -72,6 +75,20 @@ def add_common_args(p: argparse.ArgumentParser, default_id: str, default_peer: s
                    help="error correction (both sides must agree)")
     p.add_argument("--pa", choices=("toeplitz", "none"), default=_DEFAULTS.privacy_amplification,
                    help="privacy amplification (both sides must agree)")
+    p.add_argument("--seed", type=int, default=None,
+                   help="BENCHMARK ONLY, the keys become predictable: draw the QKD randomness from "
+                        "this seed, so that every authentication mode carries the same sessions")
+
+
+_STREAMS = ("alice", "bob", "fibre")
+
+
+def qkd_rng(args: argparse.Namespace, stream: str, rnd: int) -> RandomSource:
+    """The randomness of one QKD session: the OS generator, or with --seed a reproducible stream
+    per party and round. Authentication keys never come from here."""
+    if args.seed is None:
+        return SystemRandom()
+    return SeededRandom(np.random.SeedSequence([args.seed, _STREAMS.index(stream), rnd]))
 
 
 def qkd_config(args: argparse.Namespace) -> QKDConfig:

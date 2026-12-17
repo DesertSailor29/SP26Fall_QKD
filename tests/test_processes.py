@@ -34,7 +34,8 @@ def finish(proc):
 
 
 def fingerprint(out):
-    return [line.split()[-4] for line in out.splitlines() if "fingerprint" in line]
+    return [line.split("(sha256)")[1].split()[0] for line in out.splitlines()
+            if "fingerprint" in line]
 
 
 def wait_for(path, timeout=10):
@@ -44,10 +45,12 @@ def wait_for(path, timeout=10):
         time.sleep(0.02)
 
 
-def pair(tmp_path, mode, rounds=1, pulses=4000, bob_args=()):
+def pair(tmp_path, mode, rounds=1, pulses=4000, bob_args=(), seed=None):
     cport, qport = free_ports(2)
     common = ["--mode", mode, "--rounds", str(rounds), "--run-id", "t1",
               "--start-file", str(tmp_path / "start")]
+    if seed is not None:
+        common += ["--seed", str(seed)]
     if mode == "psk":
         key = tmp_path / "psk.key"
         key.write_bytes(secrets.token_bytes(32))
@@ -93,6 +96,17 @@ def test_processes_agree_and_record_events(tmp_path, mode):
     end = [e for e in ev_a if e["event"] == "process_end"][0]["extra"]
     assert end["peak_rss_bytes"] > 1_000_000
     assert end["storage_bytes"] == (0 if mode == "none" else 32)
+
+
+def test_a_seed_repeats_the_session_in_another_mode(tmp_path):
+    prints = {}
+    for name, mode, seed in (("a", "none", 5), ("b", "psk", 5), ("c", "psk", 6)):
+        (tmp_path / name).mkdir()
+        alice, bob, _ = pair(tmp_path / name, mode, rounds=2, seed=seed)
+        prints[name] = fingerprint(finish(alice))
+        assert prints[name] == fingerprint(finish(bob))
+    assert prints["a"] == prints["b"] != prints["c"]
+    assert len(set(prints["a"])) == 2   # the rounds still differ from each other
 
 
 def test_psk_with_different_keys_fails(tmp_path):

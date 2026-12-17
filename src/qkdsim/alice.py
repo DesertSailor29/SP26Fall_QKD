@@ -144,7 +144,7 @@ def run(args: argparse.Namespace) -> int:
             meter.phase = "qkd"
             msession = MeteredSession(session)
             classical = AuthenticatedChannel(meter, msession)
-            alice = Alice(SystemRandom(), config, me, args.peer, block_id=rnd)
+            alice = Alice(party.qkd_rng(args, "alice", rnd), config, me, args.peer, block_id=rnd)
             pulses = TcpPulseSender(args.quantum)
             with Timer() as t:
                 block = alice.run(args.pulses, pulses, classical)

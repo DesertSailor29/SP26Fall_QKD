@@ -29,7 +29,7 @@ model in Tamarin/ProVerif.
 ## Architecture
 
 ```
-Benchmark harness: scenarios, metrics, plots                 (built; scaling model still open)
+Benchmark harness: scenarios, metrics, plots                 (built)
 Auth layer (swappable): none | PSK-HMAC | MIT Kerberos       (built; Wegman–Carter, PQC open)
 Classical channel: TCP, metered                              (built; simulated latency open)
 KMS: ETSI GS QKD 014-style key store and API                 (open)
@@ -85,6 +85,7 @@ minute. Later commands reuse them and pick up code changes automatically.
 | Show that an eavesdropper is detected | [`./run.sh --eve`](#demo-one-pair-in-docker-runsh) |
 | Show Kerberos authenticating a session against a real KDC | [`./run.sh --auth kerberos`](#demo-one-pair-in-docker-runsh) |
 | Get numbers for the report: time, CPU, memory, storage, bytes, KDC load | [`./bench.sh sweep`](#benchmarks-benchsh) |
+| Show how stored keys grow with the number of participants, PSK against Kerberos | [`./bench.sh scaling`](#benchmarks-benchsh) |
 | Re-run one configuration that looks odd | [`./bench.sh run`](#benchmarks-benchsh) |
 | Turn results into figures | [`./bench.sh plot`](#benchmarks-benchsh) |
 | Quickly check a code change, step through it, or show the protocol on a laptop without Docker | [`python -m qkdsim`](#without-docker) |
@@ -202,12 +203,32 @@ Every mode × every number of pairs, repeated. This is the main command for resu
 ./bench.sh sweep --modes none,psk,kerberos,kerberos-wrap --pairs 1,2,4,8,16 --repeats 5
 ```
 
-The final measurement campaign for the report: run it on the biggest machine available, with
-nothing else running. N = 64 needs about 6 GiB of RAM. `--rounds 2` also measures a second
-session with cached Kerberos tickets.
+How stored key material grows with the number of participants: creates the real key files of a full
+mesh of up to 1000 nodes, for PSK and for a real KDC, and measures them. Needs about 4 GB of free
+disk while it runs.
 
 ```bash
-./bench.sh sweep --modes none,psk,kerberos,kerberos-wrap --pairs 1,2,4,8,16,32,64 --repeats 10 --rounds 2 --batch final
+./bench.sh scaling --batch final-scaling
+```
+
+The final sweep for the report, with nothing else running. 32 pairs need about 3.5 GiB of RAM.
+`--rounds 2` also measures a second session with cached Kerberos tickets.
+
+```bash
+./bench.sh sweep --modes none,psk,kerberos --pairs 1,2,4,8,16,32 --repeats 20 --rounds 2 --batch final-sweep
+```
+
+Kerberos against PSK: the ratio of every cost with its confidence interval, and which of them count
+as close.
+
+```bash
+./bench.sh compare results/final-sweep
+```
+
+The four figures of the report, from both batches, into `docs/figures/`:
+
+```bash
+./bench.sh figures --scaling results/final-scaling --sweep results/final-sweep
 ```
 
 One configuration only, e.g. to re-check a point that looks odd:
@@ -268,6 +289,7 @@ Options of `sweep` and `run`:
 | `--rounds` | `1` | Sessions per pair within one run |
 | `--pulses` | `10000` | Qubits per session |
 | `--error-rate`, `--loss`, `--ec`, `--pa` | `0.02`, `0`, `cascade`, `toeplitz` | As for `run.sh` |
+| `--seed` | `1` | The same QKD sessions in every mode of a repeat (`0`: new randomness for each) |
 | `--batch` | date-time | Output folder under `results/` |
 | `--timeout` | `900` | Seconds per run |
 | `--keep` | off | Leave the containers running afterwards |

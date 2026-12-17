@@ -18,10 +18,11 @@ from typing import Any
 
 # Timing columns that also get a p95 and a max across the pairs of a run (the slowest pair is
 # what a user of N simultaneous links would wait for).
-SPREAD = ("ready_ns", "end_ns", "handshake_wall_ns", "as_wall_ns", "tgs_wall_ns",
+SPREAD = ("ready_ns", "end_ns", "session_ready_ns", "session_end_ns",
+          "handshake_wall_ns", "as_wall_ns", "tgs_wall_ns",
           "connect_wall_ns", "qkd_wall_ns", "ec_wall_ns")
 _META = ("run_id", "mode", "variant", "pairs", "pulses", "rounds", "krb_protect", "repeat",
-         "error_rate", "loss", "ec", "pa")
+         "error_rate", "loss", "ec", "pa", "seed")
 
 
 def _read_events(path: Path) -> list[dict[str, Any]]:
@@ -46,6 +47,14 @@ def party_rows(run_dir: Path) -> list[dict[str, Any]]:
             rows.append({**base, "node": e["node"], "peer": e["peer"], "role": x.pop("role"),
                          "round": x.pop("round"), "ok": e["event"] == "session",
                          **{k: v for k, v in x.items() if k != "mode"}, **proc_cols})
+    for r in rows:
+        # ready_ns and end_ns count from T0, so in round 1 they contain all of round 0. These two
+        # count from the start of the session itself: T0 in round 0 (which includes the Kerberos
+        # login), the start of its own connect in later rounds.
+        since = r.get("t_start_ns", 0) if r["round"] else 0
+        for name in ("ready_ns", "end_ns"):
+            if r.get(name) is not None:
+                r[f"session_{name}"] = r[name] - since
     # does each party's key match its peer's (same round)?
     fp = {(r["node"], r["round"]): r.get("fingerprint") for r in rows}
     for r in rows:

@@ -64,6 +64,30 @@ def test_fibre_model_goes_to_bob_and_post_processing_to_both(tmp_path):
         spec(tmp_path, ec="ldpc")
 
 
+def test_a_seed_gives_every_mode_the_same_sessions(tmp_path):
+    def seeds(**kw):
+        services = gen.build(spec(tmp_path, **kw), "pw")["services"]
+        return {n: s["command"][s["command"].index("--seed") + 1]
+                for n, s in services.items() if "--seed" in s.get("command", [])}
+
+    psk = seeds(seed=1, repeat=3)
+    assert psk == seeds(seed=1, repeat=3, mode="kerberos")
+    assert psk["alice1"] == psk["bob1"] != psk["alice2"]
+    assert not set(psk.values()) & set(seeds(seed=1, repeat=4).values())
+    assert seeds() == {}   # OS randomness
+
+
+def test_no_secrets_stay_in_the_run_folder(tmp_path):
+    s = spec(tmp_path, mode="kerberos")
+    s.dirs()
+    (tmp_path / "secrets" / "bob1" / "bob1.keytab").write_bytes(b"key")
+    path = gen.write(s, "master-password")
+    assert "master-password" in path.read_text()
+    gen.remove_secrets(tmp_path, "master-password")
+    assert not (tmp_path / "secrets").exists() and "master-password" not in path.read_text()
+    assert json.loads(path.read_text())["services"]["kdc"]
+
+
 def test_spec_validation_and_dirs(tmp_path):
     with pytest.raises(ValueError):
         spec(tmp_path, mode="ldap")
@@ -170,6 +194,20 @@ def test_failed_runs_are_left_out(tmp_path):
     (tmp_path / "a" / "run.json").write_text(json.dumps(meta))
     _, runs = summary.summarize(tmp_path)
     assert summary.read_csv(runs) == []
+
+
+def test_session_times_start_at_t0_then_at_each_session(tmp_path):
+    _fake_run(tmp_path, "a", 1, [10])
+    path = tmp_path / "a" / "results" / "alice1" / "events.jsonl"
+    later = {"event": "session", "node": "alice1", "peer": "bob1", "extra": {
+        "role": "alice", "mode": "kerberos", "round": 1, "fingerprint": "x",
+        "t_start_ns": 50, "ready_ns": 57, "end_ns": 90}}
+    first = json.loads(path.read_text().splitlines()[0])
+    first["extra"]["t_start_ns"] = 4e6   # after the Kerberos login, which has to count
+    path.write_text(json.dumps(first) + "\n" + json.dumps(later) + "\n")
+    rows = {r["round"]: r for r in summary.party_rows(tmp_path / "a") if r["role"] == "alice"}
+    assert rows[0]["session_ready_ns"] == 10e6
+    assert rows[1]["session_ready_ns"] == 7 and rows[1]["session_end_ns"] == 40
 
 
 # --- statistics --------------------------------------------------------------------------------

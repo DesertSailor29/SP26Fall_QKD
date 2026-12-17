@@ -49,22 +49,30 @@ def principals(spec: RunSpec) -> dict[str, str]:
     return out
 
 
-def kerberos(compose: Compose, spec: RunSpec) -> None:
-    princs = principals(spec)
+def add_principals(compose: Compose, princs: dict[str, str]) -> dict[str, bytes]:
+    """Create principals (node -> principal) with random keys; return each node's keytab."""
     commands = "".join(f"addprinc -randkey {p}\nktadd -k /tmp/kt/{node}.keytab {p}\n"
                        for node, p in princs.items())
     compose.exec("kdc", "sh", "-c", "rm -rf /tmp/kt && mkdir -p /tmp/kt")
     compose.exec("kdc", "kadmin.local", input=commands.encode())   # one process for all
     tar = compose.exec("kdc", "tar", "-C", "/tmp/kt", "-cf", "-", ".")
+    keytabs: dict[str, bytes] = {}
     with tarfile.open(fileobj=io.BytesIO(tar)) as tf:
         for node in princs:
             member = tf.extractfile(f"./{node}.keytab")
             data = member.read() if member else b""
             if not data:
                 raise DockerError(f"no keytab exported for {node}")
-            path = spec.run_dir / "secrets" / node / f"{node}.keytab"
-            path.write_bytes(data)
-            path.chmod(0o600)
+            keytabs[node] = data
+    compose.exec("kdc", "rm", "-rf", "/tmp/kt")
+    return keytabs
+
+
+def kerberos(compose: Compose, spec: RunSpec) -> None:
+    for node, data in add_principals(compose, principals(spec)).items():
+        path = spec.run_dir / "secrets" / node / f"{node}.keytab"
+        path.write_bytes(data)
+        path.chmod(0o600)
 
 
 _STATS = r"""
