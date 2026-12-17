@@ -21,7 +21,7 @@ You set up Kerberos and start the BB84 run yourself, so every step is visible.
 | `app/alice.py` | Alice: connects to Bob, authenticates, sends qubits and runs the protocol. Started by you |
 | `app/bob.py` | Bob: listens from the start, on port 5000 (classical channel) and port 5001 ("quantum" link) |
 | `app/Dockerfile`, `app/krb5.conf` | The one image that Alice and Bob share |
-| `tests/` | The tests, with their own KDC in one throwaway container (see [Tests](#tests)) |
+| `tests/` | The protocol tests, with their own KDC in one throwaway container (see [Tests](#tests)), and the security tests, where Eve attacks the real containers (see [`tests/README.md`](tests/README.md)) |
 
 The "quantum" link is a plain TCP connection that carries (bit, basis) pairs. It is not
 authenticated, because a real quantum channel cannot be either; BB84 detects tampering there

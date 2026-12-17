@@ -9,9 +9,11 @@ services:
       KRB5_REALM: PROJECT.TEST
       KDC_MASTER_PASSWORD: ${KDC_MASTER_PASSWORD:?Set KDC_MASTER_PASSWORD in .env (see .env.example)}
     volumes:
-      - ./kdc/config/krb5.conf:/etc/krb5.conf:ro
-      - ./kdc/config/kdc.conf:/etc/krb5kdc/kdc.conf:ro
-      - ./kdc/config/kadm5.acl:/etc/krb5kdc/kadm5.acl:ro
+      # Long syntax with create_host_path: false, so Docker gets a real mount and not a
+      # "src:dst:ro" string, which breaks when the folder path contains a colon.
+      - {type: bind, source: ./kdc/config/krb5.conf, target: /etc/krb5.conf, read_only: true, bind: {create_host_path: false}}
+      - {type: bind, source: ./kdc/config/kdc.conf, target: /etc/krb5kdc/kdc.conf, read_only: true, bind: {create_host_path: false}}
+      - {type: bind, source: ./kdc/config/kadm5.acl, target: /etc/krb5kdc/kadm5.acl, read_only: true, bind: {create_host_path: false}}
       - kdc-data:/var/lib/krb5kdc
       - keytabs:/keytabs
 
